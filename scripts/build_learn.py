@@ -1,0 +1,113 @@
+"""Build hadith, stories, names, dua lessons, surahs, dhikr and districts. Quotes are cut from the source files, so a wrong quote stops the build."""
+import json, re, pathlib, sys, unicodedata
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from build_duas import Q, SURAH, load, tidy_quran_la, close, ROOT, HISN, tidy_ar
+import pick_hadith as P
+OUT = ROOT / 'src/data'; AUTH = ROOT / 'content/authored'
+def save(name, data):
+    p = OUT / name; p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+squash = lambda t: re.sub(r'\s+', ' ', t).strip()
+BUK = {h['hadithnumber']: squash(h['text']) for h in load('h-eng-bukhari.json')['hadiths']}
+MUS = {}
+for h in load('h-eng-muslim.json')['hadiths']: MUS[h['hadithnumber']] = (str(h.get('arabicnumber', '')).split('.')[0], squash(h['text']))
+NAW = {h['hadithnumber']: squash(h['text']) for h in load('h-eng-nawawi.json')['hadiths']}
+
+def finish(t):
+    """The source drops the last full stop and quote mark. Put them back."""
+    t = t.replace('``', '"').rstrip(' .'); t += '' if t[-1:] in '?!"\'' else '.'
+    return t + '"' if t.count('"') % 2 else t
+def split_narrator(t):
+    m = re.match(r'^(Narrated [^:]{2,70}|[^:]{3,150}(?:reported|reported Allah\'s Messenger \(ﷺ\) as saying|said|observed)):\s*', t)
+    return (m.group(1).strip(), t[m.end():]) if m else ('', t)
+def hadith():
+    out = []
+    for n in P.NAWAWI:
+        who, text = split_narrator(NAW[n]); out.append(dict(id=f'n{n}', ref=f"An-Nawawi's Forty Hadith {n}", url=f'https://sunnah.com/nawawi40:{n}', who=who, text=finish(text)))
+    for n in P.BUKHARI:
+        who, text = split_narrator(BUK[n]); out.append(dict(id=f'b{n}', ref=f'Sahih al-Bukhari {n}', url=f'https://sunnah.com/bukhari:{n}', who=who, text=finish(text)))
+    for seq in P.MUSLIM:
+        num, raw = MUS[seq]; who, text = split_narrator(raw); out.append(dict(id=f'm{seq}', ref=f'Sahih Muslim {num}', url=f'https://sunnah.com/muslim:{num}', who=who, text=finish(text)))
+    # mix the three books so two days in a row do not feel the same
+    a, b = out[:len(P.NAWAWI)], out[len(P.NAWAWI):]; mixed = []
+    while a or b:
+        if b: mixed.append(b.pop(0))
+        if a: mixed.append(a.pop(0))
+    return mixed
+def quote(line):
+    kind, rest = line.split(' ', 1)
+    if kind == 'quran':
+        s, v = rest.split(':'); a, _, b = v.partition('-'); r = range(int(a), int(b or a) + 1)
+        en = close('. '.join(Q['en'][int(s), i].rstrip('.') for i in r).replace('?.', '?').replace(',.', ',').replace('" .', '"'))
+        return dict(text=en, ar=' \u06dd '.join(Q['ar'][int(s), i] for i in r), ref=f'Quran {rest} ({NAMES[int(s)]})', url=f'https://quran.com/{s}/{v}')
+    num, _, cut = rest.partition(' | '); n = int(num); t = BUK[n]; a, b = cut.split(' ... ') if ' ... ' in cut else (cut, cut)
+    i = t.find(a); assert i >= 0, f'bukhari {n}: start not found: {a}'
+    j = t.find(b, i); assert j >= 0, f'bukhari {n}: end not found: {b}'
+    q = t[i:j + len(b)].strip(' "\'')
+    return dict(text=finish(q).strip('"') if q.count('"') % 2 else finish(q), ref=f'Sahih al-Bukhari {n}', url=f'https://sunnah.com/bukhari:{n}')
+NAMES = {**SURAH, 17: 'Al-Isra', 48: 'Al-Fath', 93: 'Ad-Duha', 96: "Al-'Alaq", 32: 'As-Sajdah', 36: 'Ya-Sin', 55: 'Ar-Rahman', 56: "Al-Waqi'ah", 67: 'Al-Mulk', 87: "Al-A'la", 94: 'Ash-Sharh', 97: 'Al-Qadr', 103: "Al-'Asr", 108: 'Al-Kawthar', 109: 'Al-Kafirun', 110: 'An-Nasr'}
+def stories():
+    out = []
+    for block in (AUTH / 'stories.txt').read_text(encoding='utf-8').split('@ ')[1:]:
+        head, body, lesson, q = [x.strip() for x in re.match(r'(.*?)\n(.*?)\n> (.*?)\n= (.*)', block.strip(), re.S).groups()]
+        id, kind, title, when = [x.strip() for x in head.split(' | ')]
+        out.append(dict(id=id, kind=kind, title=title, when=when, body=body, lesson=lesson, quote=quote(q)))
+    return out
+def names():
+    rows = [r.split('|') for r in (AUTH / 'names.txt').read_text(encoding='utf-8').strip().splitlines()]; src = load('names.json')['data']
+    assert len(rows) == len(src) == 99
+    return [dict(n=i + 1, ar=s['name'], la=la, en=en, live=live, src=s['transliteration']) for i, (s, (la, en, live)) in enumerate(zip(src, rows))]
+def lessons():
+    duas = {d['id']: d for d in json.load(open(OUT / 'duas.json', encoding='utf-8'))['duas']}; out = []
+    for row in (AUTH / 'learn.txt').read_text(encoding='utf-8').splitlines():
+        if not row.strip() or row.startswith('#'): continue
+        id, hint, parts = [x.strip() for x in row.split(' | ')]; words = duas[id]['ar'].split(); i = 0; chunks = []
+        for part in parts.split(' / '):
+            n, la, en = part.split(';'); n = int(n); chunks.append(dict(ar=' '.join(words[i:i + n]), la=la, en=en)); i += n
+        assert i == len(words), f'{id}: pieces cover {i} of {len(words)} words'
+        out.append(dict(dua=id, hint=hint, chunks=chunks))
+    return out
+SURAHS = [  # number, verses (None = all), when, short reason, evidence
+ (67, None, 'night', 'Every night before you sleep', 'A surah of thirty verses that asks for forgiveness for its reader until he is forgiven. The Prophet ﷺ did not sleep until he had read it and As-Sajdah.', 'Jami` at-Tirmidhi 2891, 2892'),
+ (32, None, 'night', 'At night, with Al-Mulk', 'The Prophet ﷺ did not sleep until he had read As-Sajdah and Al-Mulk. He also read it in Fajr on Fridays.', 'Jami` at-Tirmidhi 2892; Sahih al-Bukhari 891'),
+ (109, None, 'night', 'The last thing before sleep', 'Read it, then sleep at its end, for it clears you of shirk (worshipping others with Allah).', 'Sunan Abi Dawud 5055'),
+ (18, None, 'friday', 'Every Friday', 'Whoever reads it on Friday is given light until the next Friday. Whoever learns its first ten verses is protected from the Dajjal.', 'Al-Hakim 2/399 (Friday); Sahih Muslim 809 (ten verses)'),
+ (87, None, 'friday', 'Friday and Eid', 'The Prophet ﷺ used to read it in the Friday and Eid prayers.', 'Sahih Muslim 878'),
+ (112, None, 'daily', 'Morning, evening and before sleep', 'It equals a third of the Quran. Read it with Al-Falaq and An-Nas, three times in the morning and evening.', 'Sahih al-Bukhari 5013; Sunan Abi Dawud 5082'),
+ (113, None, 'daily', 'Morning, evening and before sleep', 'Read three times in the morning and evening, and after each prayer, for protection.', 'Sunan Abi Dawud 5082, 1523'),
+ (114, None, 'daily', 'Morning, evening and before sleep', 'Read three times in the morning and evening, and after each prayer, for protection.', 'Sunan Abi Dawud 5082, 1523'),
+ (1, None, 'daily', 'In every prayer', 'The greatest surah in the Quran. There is no prayer without it.', 'Sahih al-Bukhari 4474, 756'),
+ (36, None, 'any', 'Many people read it in the morning', 'There is no set time from strong hadith. Many scholars grade the reports about its special rewards as weak, so read it for the reward of the Quran itself.', ''),
+ (56, None, 'any', 'Many people read it at night', 'The report that it protects from poverty is graded weak by many scholars. Read it to remember the Day it describes.', ''),
+ (55, None, 'any', 'Any time', 'It asks one question 31 times: which of the favours of your Lord will you deny?', ''),
+ (93, None, 'any', 'When you feel low', 'Allah sent it to comfort the Prophet ﷺ after a time of silence.', 'Sahih al-Bukhari 4950'),
+ (94, None, 'any', 'When things are hard', 'It promises, twice, that ease comes with hardship.', ''),
+ (103, None, 'any', 'Any time', 'Three short verses about time, faith, good deeds, truth and patience.', '')]
+def surahs():
+    index = []; count = {}
+    for s, v in Q['ar']: count[s] = max(count.get(s, 0), v)
+    for s, _, when, title, why, ref in SURAHS:
+        verses = [dict(ar=Q['ar'][s, v], la=tidy_quran_la(Q['la'][s, v]), en=close(Q['en'][s, v])) for v in range(1, count[s] + 1)]
+        save(f'surah/{s}.json', verses); index.append(dict(n=s, name=NAMES[s], verses=count[s], when=when, title=title, why=why, ref=ref))
+    return index
+def dhikr():
+    h = lambda i: f'hisn:{i}'
+    D = [('subhanallah', 'سُبْحَانَ اللَّهِ', 'SubhanAllah', 'Glory be to Allah', 33, 'After every prayer, 33 times.', 'Sahih Muslim 597', h(240)),
+     ('alhamdulillah', 'الْحَمْدُ لِلَّهِ', 'Alhamdulillah', 'All praise is for Allah', 33, 'It fills the scale of good deeds.', 'Sahih Muslim 223, 597', 'tts'),
+     ('allahuakbar', 'اللَّهُ أَكْبَرُ', 'Allahu Akbar', 'Allah is the greatest', 34, 'Before sleep, 34 times.', 'Sahih al-Bukhari 3113', h(241)),
+     ('tahlil', 'لَا إِلَٰهَ إِلَّا اللَّهُ', 'La ilaha illallah', 'There is no god but Allah', 100, 'The best remembrance.', 'Jami` at-Tirmidhi 3383', 'tts'),
+     ('istighfar', 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'Astaghfirullah wa atubu ilayh', 'I ask Allah for forgiveness and turn back to Him', 100, 'The Prophet ﷺ said it more than 70 times a day.', 'Sahih al-Bukhari 6307', h(96)),
+     ('bihamdihi', 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'SubhanAllahi wa bihamdihi', 'Glory and praise be to Allah', 100, 'Said 100 times a day, sins are forgiven even if they are like the foam of the sea.', 'Sahih al-Bukhari 6405', h(91)),
+     ('azeem', 'سُبْحَانَ اللَّهِ الْعَظِيمِ', "SubhanAllahil 'Adheem", 'Glory be to Allah, the Supreme', 100, 'Light on the tongue, heavy on the scale, loved by the Most Merciful. Say it with SubhanAllahi wa bihamdihi.', 'Sahih al-Bukhari 6406', 'tts'),
+     ('hawqala', 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'La hawla wa la quwwata illa billah', 'There is no might and no power except with Allah', 100, 'A treasure from the treasures of Paradise.', 'Sahih al-Bukhari 6384', 'tts'),
+     ('tawheed', tidy_ar(HISN[93]['arabic']), "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu, wa huwa 'ala kulli shay'in qadeer", 'There is no god but Allah alone, with no partner. His is the kingdom and His is the praise, and He is able to do all things', 100, 'Said 100 times a day, it protects from Shaytan until the evening.', 'Sahih al-Bukhari 3293', h(93)),
+     ('salawat', tidy_ar(HISN[98]['arabic']), "Allahumma salli wa sallim 'ala nabiyyina Muhammad", 'O Allah, send prayers and peace upon our Prophet Muhammad', 100, 'Whoever sends one prayer on him, Allah sends ten on that person.', 'Sahih Muslim 408', h(98))]
+    return [dict(zip(('id', 'ar', 'la', 'en', 'target', 'why', 'ref', 'audio'), d)) for d in D]
+def districts():
+    rows = [x for x in load('districts.json') if x.get('type') == 'table'][0]['data']
+    return sorted([dict(id=int(r['id']), name=r['name'], lat=round(float(r['lat']), 4), lon=round(float(r['lon']), 4)) for r in rows], key=lambda r: r['name'])
+if __name__ == '__main__':
+    H, S, N, L, U, D, T = hadith(), stories(), names(), lessons(), surahs(), dhikr(), districts()
+    for n, d in dict(hadith=H, stories=S, names=N, lessons=L, surahs=U, dhikr=D, districts=T).items(): save(n + '.json', d)
+    assert all(x['ref'] for x in H + D) and all(s['quote']['ref'] for s in S)
+    print(len(H), 'hadith,', len(S), 'stories,', len(N), 'names,', len(L), 'dua lessons,', len(U), 'surahs,', len(D), 'dhikr,', len(T), 'districts')

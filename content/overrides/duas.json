@@ -96,7 +96,8 @@
   "ar": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ العَظِيمِ؛ فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ، وَتَعْلَمُ وَلاَ أَعْلَمُ، وَأَنْتَ عَلاَّمُ الغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ",
   "la": "Allahumma innee astakheeruka bi'ilmik, wa-astaqdiruka biqudratik, wa-as-aluka min fadlikal-'atheem, fa-innaka taqdiru wala aqdir, wata'lamu wala a'lam, wa-anta 'allamul-ghuyoob. Allahumma in kunta ta'lamu anna hathal-amr khayrun lee fee deenee wama'ashee wa'aqibati amree, faqdurhu lee, wayassirhu lee, thumma barik lee feeh. Wa-in kunta ta'lamu anna hathal-amr sharrun lee fee deenee wama'ashee wa'aqibati amree, fasrifhu 'annee wasrifnee 'anh, waqdur liyal-khayra haythu kan, thumma ardinee bih",
   "en": "O Allah, I seek Your counsel by Your knowledge, and by Your power I seek strength, and I ask You from Your immense favour. You are able while I am not, and You know while I do not, and You are the Knower of the unseen. O Allah, if You know this matter to be good for me in my religion, my life and my end, then decree it for me, make it easy for me, and bless me in it. And if You know this matter to be bad for me in my religion, my life and my end, then turn it away from me and turn me away from it, and decree for me what is good, wherever it may be, and make me pleased with it.",
-  "note": "Pray two rakats that are not obligatory, then say this. Name your matter where it says \"this matter\" (hathal-amr)."
+  "note": "Pray two rakats that are not obligatory, then say this. Name your matter where it says \"this matter\" (hathal-amr).",
+  "ref": "Sahih al-Bukhari 1166, 6382"
  },
  "morning-13": {
   "ref": "Al-Hakim 1/545; as-Silsilah as-Sahihah 227"
@@ -109,5 +110,27 @@
  },
  "salah-9": {
   "ref": "Quran 2:255; an-Nasa'i, As-Sunan al-Kubra 9/44"
+ },
+ "money-debt": {
+  "ar": "اللَّهُمَّ اكْفِنِي بِحَلاَلِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ"
+ },
+ "evening-19": {
+  "ref": "Sahih Muslim 2709; Musnad Ahmad 2/290"
+ },
+ "grave-visit": {
+  "la": "Assalamu 'alaykum ahlad-diyari minal-mu'mineena walmuslimeen, wa-inna in shaal-lahu bikum lahiqoon, wayarhamul-lahul-mustaqdimeena minna walmusta'khireen, as-alul-laha lana walakumul-'afiyah",
+  "en": "Peace be upon you, people of these homes, the believers and the Muslims. If Allah wills, we will join you. May Allah have mercy on those of us who went ahead and those who come later. I ask Allah for well-being for us and for you."
+ },
+ "sky-moon": {
+  "ref": "Sunan ad-Darimi 1/336; similar words in Jami` at-Tirmidhi 3451"
+ },
+ "morning-19": {
+  "ref": "Sahih al-Bukhari 6307; Sahih Muslim 2702"
+ },
+ "evening-18": {
+  "ref": "Sahih al-Bukhari 6307; Sahih Muslim 2702"
+ },
+ "grave-after": {
+  "note": "The Prophet ﷺ told people to ask forgiveness and firmness for the person who was just buried. These words do that."
  }
 }
