@@ -11,9 +11,9 @@ const spot = (u: number) => ({ x: CX - RX * Math.cos(Math.PI * u), y: HORIZON - 
 /** Where the sun (or the moon at night) is now, from 0 at one side of the river to 1 at the other. */
 function along(now: number, d: Day) {
   if (now >= d.sunrise && now < d.sunset) return { moon: false, u: (now - d.sunrise) / (d.sunset - d.sunrise) }
-  if (now < d.sunrise && now >= d.fajr) return { moon: false, u: -0.09 * ((d.sunrise - now) / (d.sunrise - d.fajr)) + 0.005 }
+  if (now < d.sunrise && now >= d.dawn) return { moon: false, u: -0.09 * ((d.sunrise - now) / (d.sunrise - d.dawn)) + 0.005 }
   if (now >= d.sunset && now < d.isha) return { moon: false, u: 0.995 + 0.09 * ((now - d.sunset) / (d.isha - d.sunset)) }
-  const night = d.nextFajr - d.isha, t = now >= d.isha ? now - d.isha : now + 86_400_000 - d.isha
+  const night = d.nextDawn - d.isha, t = now >= d.isha ? now - d.isha : now + 86_400_000 - d.isha
   return { moon: true, u: 0.1 + 0.8 * Math.min(1, t / night) }
 }
 const STARS = [[28, 40], [70, 92], [104, 30], [150, 66], [176, 24], [232, 48], [262, 96], [301, 28], [334, 74], [366, 44], [48, 128], [318, 122]]

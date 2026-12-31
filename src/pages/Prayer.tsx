@@ -44,14 +44,14 @@ function Alerts() {
 export default function Prayer() {
   const now = useNow(), place = usePlace(), [shift, setShift] = useState(0), key = addDays(dhaka(now).key, shift), d = dayTimes(key, place), n = prayerNow(now, place), w = shift === 0 && n.current && n.current.day === key ? n.current.id : null
   useEffect(() => { if (location.hash === '#alerts') document.getElementById('alerts')?.scrollIntoView() }, [])
-  const rows: [string, string, number, string?][] = [['fajr', 'Fajr', d.fajr, 'Sehri ends here'], ['sunrise', 'Sunrise', d.sunrise, 'Fajr ends'], ['dhuhr', 'Dhuhr', d.dhuhr], ['asr', 'Asr', d.asr], ['maghrib', 'Maghrib', d.maghrib, 'Iftar'], ['isha', 'Isha', d.isha, `Best before ${clock(d.midnight)}`]]
+  const rows: [string, string, number, string?][] = [['fajr', 'Fajr', d.fajr, `Sehri ends at ${clock(d.sehriEnd)}`], ['sunrise', 'Sunrise', d.sunrise, 'Fajr ends'], ['dhuhr', 'Dhuhr', d.dhuhr], ['asr', 'Asr', d.asr], ['maghrib', 'Maghrib', d.maghrib, 'Iftar'], ['isha', 'Isha', d.isha, `Best before ${clock(d.midnight)}`]]
   return (
     <div className="page">
       <Head title="Prayer times" back="Today" to="/"><p>{n.current ? `${PRAYER_NAME[n.current.id]}: ${span(n.current.end - now)} left` : `${PRAYER_NAME[n.next.id]} in ${span(n.next.start - now)}`}</p></Head>
       <DistrictPicker />
       <div className="day-step"><button type="button" className="round" aria-label="Day before" onClick={() => setShift(shift - 1)}><Icon name="left" size={20} /></button><p aria-live="polite"><b>{shift === 0 ? 'Today' : shift === 1 ? 'Tomorrow' : longDate(key).split(' ')[0]}</b><small>{longDate(key)}</small></p><button type="button" className="round" aria-label="Next day" onClick={() => setShift(shift + 1)}><Icon name="right" size={20} /></button></div>
       <table className="times-table"><caption className="sr">Prayer times for {place.name}</caption><tbody>{rows.map(([id, name, at, hint]) => <tr key={id} data-now={id === w || undefined} data-quiet={id === 'sunrise' || undefined}><th scope="row">{name}{hint && <small>{hint}</small>}</th><td>{clock(at)}</td></tr>)}</tbody></table>
-      <p className="hint">Karachi method, as used in Bangladesh, with Hanafi Asr. For fasting, stop eating a few minutes before Fajr, and follow your local mosque if its time is different.</p>
+      <p className="hint">Karachi method, as used in Bangladesh, with Hanafi Asr. The end of sehri and the start of iftar keep a small safe distance, like the Islamic Foundation timetable. If your local mosque has a different time, follow your mosque.</p>
       <Alerts />
     </div>
   )

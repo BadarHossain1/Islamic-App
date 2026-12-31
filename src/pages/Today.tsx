@@ -33,7 +33,7 @@ function Header({ now }: { now: number }) {
           <p className="left">{info.current ? `${span(info.current.end - now)} left` : info.late ? 'Pray before Fajr' : `in ${span(next.start - now)}`}</p>
         </div>
         <p className="until">
-          {info.current ? (next.start === w!.end ? <>Until {clock(w!.end)}, when {PRAYER_NAME[next.id]} starts.</> : <>{w!.id === 'isha' ? 'Best before' : 'Ends at'} {clock(w!.end)}. {PRAYER_NAME[next.id]} is at {clock(next.start)}.</>) : info.late ? <>The best time for Isha has passed, but you can pray it until {clock(next.start)}.</> : <>Starts at {clock(next.start)}.{now > info.day.sunrise + 20 * MIN && now < info.day.dhuhr - 15 * MIN && ' This is a good time for duha prayer.'}</>}
+          {info.current ? (next.start === w!.end ? <>Until {clock(w!.end)}, when {PRAYER_NAME[next.id]} starts.</> : <>{w!.id === 'isha' ? 'Best before' : 'Ends at'} {clock(w!.end)}. {PRAYER_NAME[next.id]} is at {clock(next.start)}.</>) : info.late ? <>The best time for Isha has passed, but you can pray it until {clock(now < info.day.dawn ? info.day.dawn : info.day.nextDawn)}.</> : <>Starts at {clock(next.start)}.{now > info.day.sunrise + 20 * MIN && now < info.day.dhuhr - 15 * MIN && ' This is a good time for duha prayer.'}</>}
         </p>
         {w && (prayed
           ? <Link href="/duas/after-prayer" className="btn btn-sun"><Icon name="hands" size={20} />Read the duas after prayer</Link>
