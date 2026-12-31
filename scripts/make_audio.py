@@ -5,7 +5,7 @@ import asyncio, hashlib, json, pathlib, re, sys, tempfile, unicodedata
 import edge_tts
 ROOT = pathlib.Path(__file__).resolve().parent.parent; D = ROOT / 'src/data'; OUT = ROOT / 'public/audio'; OUT.mkdir(parents=True, exist_ok=True)
 EN, AR = 'en-US-AndrewMultilingualNeural', 'ar-SA-HamedNeural'
-BN = None   # the Bangla voice, chosen by listening to the samples
+BN = 'bn-BD-NabanitaNeural'   # chosen by listening to the samples
 BN_VOICES = {'woman-Nabanita': 'bn-BD-NabanitaNeural', 'man-Pradeep': 'bn-BD-PradeepNeural'}
 SAMPLES = ['dua:masjid-in', 'dua:hard-yunus', 'hadith:b10', 'story:orphan', 'story:funeral', 'name:1']
 get = lambda n: json.load(open(D / n, encoding='utf-8'))

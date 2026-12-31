@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { digits } from '../shared/time'
 import { books } from '../src/lang/bn'
@@ -41,6 +41,11 @@ describe('Bangla content', () => {
     const refs = new Set([...duas.all.duas.flatMap((d) => d.ref.split('; ')), ...dhikr.all.map((d) => d.ref), ...hadith.all.map((h) => h.ref), ...stories.all.map((s) => s.quote.ref), ...surahs.all.flatMap((s) => s.ref.split('; ')), ...Object.values(proofs.all).map((p) => p.ref)])
     const say = (r: string) => digits(books.reduce((s, [en, bn]) => s.replaceAll(en, bn), r), 'bn')
     expect(refs.size).toBeGreaterThan(150); expect([...refs].map(say).filter((r) => /[A-Za-z0-9`]/.test(r))).toEqual([]); expect(say('Sahih al-Bukhari 6306')).toBe('সহিহ বুখারি ৬৩০৬')
+  })
+  it('has a Bangla voice for every item that has Bangla words, and every sound file is there', () => {
+    const { en, bn } = both<Record<string, string>>('audio'), spoken = Object.keys(en).filter((k) => !k.startsWith('ar:'))
+    expect(spoken.filter((k) => !bn[k])).toEqual(['dua:masjid-out']); expect(Object.keys(bn).filter((k) => !en[k] || en[k] === bn[k])).toEqual([])
+    const files = new Set([...Object.values(en), ...Object.values(bn)]); expect([...files].filter((f) => !existsSync(`public/audio/${f}.mp3`))).toEqual([]); expect(readdirSync('public/audio').length).toBe(files.size)
   })
   it('gives different words to every quiz answer', () => { for (const list of [names.all.map((n) => n.en), stories.all.map((s) => s.lesson), lessons.all.map((l) => duas.all.duas.find((d) => d.id === l.dua)!.title)]) expect(new Set(list).size).toBe(list.length) })
   it('finds duas with the words the search box suggests', () => { for (const w of ['বৃষ্টি', 'সফর', 'কবর', 'ঋণ', 'অসুখ']) expect([w, duas.all.duas.some((d) => `${d.title} ${d.en} ${d.la} ${d.groups.map((g) => duas.all.groups.find((x) => x.id === g)!).map((g) => `${g.name} ${g.hint}`).join(' ')}`.normalize('NFD').includes(w.normalize('NFD')))]).toEqual([w, true]) })

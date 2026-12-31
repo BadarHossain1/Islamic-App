@@ -68,6 +68,11 @@ test('language: duas, hadith, stories and verses come in Bangla, and still do of
   await context.setOffline(true); await page.reload(); await expect(page.locator('.verses li').first()).toContainText('মানুষের রবের')
   await page.goto('/settings'); await page.getByRole('button', { name: 'English' }).tap(); await page.goto('/duas/mosque'); await expect(duas.first()).toContainText('Entering the mosque'); await expect(note).toHaveCount(0)
 })
+test('language: the voice changes with the language', async ({ page }) => {
+  await seed(page, { lang: 'bn' }); const heard = async () => { const [r] = await Promise.all([page.waitForRequest(/\/audio\/\w+\.mp3/), page.locator('.actions .btn, .actions button').first().tap()]); await expect(page.locator('.player')).toBeVisible(); return new URL(r.url()).pathname }
+  await page.goto('/learn/stories/shepherd'); await page.locator('.actions').waitFor(); const bn = await heard(); await expect(page.locator('.player small')).toHaveText('কম্পিউটারের কণ্ঠ'.normalize('NFC'))
+  await page.goto('/settings'); await page.getByRole('button', { name: 'English' }).tap(); await page.goto('/learn/stories/shepherd'); expect(await heard()).not.toBe(bn)
+})
 test('Bangla: every hadith fits a small screen', async ({ page }) => {
   await seed(page, { lang: 'bn', district: 47 }); await page.setViewportSize({ width: 320, height: 640 }); await page.goto('/learn/hadith'); const all = page.locator('.hadith'); await all.first().waitFor()
   await expect.poll(async () => { await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); return all.count() }, { intervals: [150], timeout: 20_000 }).toBe(101); expect(await cut(page)).toEqual([])
