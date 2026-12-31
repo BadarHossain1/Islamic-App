@@ -5,7 +5,7 @@ import type { Dua } from '../lib/data'
 import { num, t } from '../lib/lang'
 import { dayLog, editDay, getState, today, toggleFav, set, useStore } from '../lib/store'
 import { Icon } from './Icon'
-import { Arabic, Latin, PlayButton, Source, say } from './bits'
+import { Arabic, Latin, PlayButton, Source, StillEnglish, say } from './bits'
 
 /** "Sahih al-Bukhari 6306" opens on sunnah.com, a Quran verse opens on quran.com. Other books have no link. */
 const BOOKS: [RegExp, string][] = [[/^Sahih al-Bukhari (\d+)/, 'bukhari:'], [/^Sahih Muslim (\d+)/, 'muslim:'], [/^Sunan Abi Dawud (\d+)/, 'abudawud:'], [/^Jami` at-Tirmidhi (\d+)/, 'tirmidhi:'], [/^Sunan an-Nasa'i (\d+)/, 'nasai:'], [/^Sunan Ibn Majah (\d+)/, 'ibnmajah:']]
@@ -23,7 +23,7 @@ export const DuaCard = memo(function DuaCard({ dua, lesson }: { dua: Dua; lesson
     <article className="dua" id={dua.id} data-full={full || undefined}>
       <div className="dua-head"><h2>{dua.title}</h2><div className="dua-tools"><button type="button" className="round plain heart" aria-pressed={fav} aria-label={t('{name} in My duas', { name: dua.title })} onClick={love}><Icon name="heart" size={22} /></button><PlayButton id={dua.id} label={dua.title} start={() => playDua(dua)} /></div></div>
       {dua.note && <p className="hint">{dua.note}</p>}
-      <Arabic>{dua.ar}</Arabic><Latin>{dua.la}</Latin><p>{dua.en}</p>
+      <Arabic>{dua.ar}</Arabic><Latin>{dua.la}</Latin><p lang={dua.english ? 'en' : undefined}>{dua.en}</p>{dua.english && <StillEnglish />}
       {dua.why && <p className="why">{dua.why}</p>}
       <div className="dua-foot">
         <button type="button" className="said" aria-label={t('{name}: said {n} of {all}', { name: dua.title, n: said, all: dua.times })} onClick={tap}><i>{full ? <Icon name="check" size={18} /> : num(dua.times - said)}</i>{full ? t('Done') : dua.times === 1 ? t('Say it once') : said ? t('{n} more', { n: dua.times - said }) : t('Say it {n} times', { n: dua.times })}</button>

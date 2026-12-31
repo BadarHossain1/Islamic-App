@@ -6,7 +6,7 @@ import { getState, set, useStore } from './store'
 
 // English is written in the pages themselves. The Bangla for each English sentence is in src/lang/bn.ts,
 // and it is only loaded when someone picks Bangla. A test checks that no sentence is missing.
-let now: time.Lang = 'en', words: Record<string, string> = {}
+let now: time.Lang = 'en', words: Record<string, string> = {}, books: [string, string][] = []
 const subs = new Set<() => void>()
 const listen = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
 
@@ -15,7 +15,7 @@ export const lang = () => now
 const wanted = (): time.Lang => getState().lang ?? (/^bn/i.test(navigator.language) ? 'bn' : 'en')
 export async function loadLang() {
   const want = wanted()
-  if (want === 'bn') { try { words = (await import('../lang/bn')).default } catch { return } } // no internet on the first try: stay in English
+  if (want === 'bn') { try { const bn = await import('../lang/bn'); words = bn.default; books = bn.books } catch { return } } // no internet on the first try: stay in English
   now = want; document.documentElement.lang = want; subs.forEach((f) => f())
 }
 export const setLang = (l: time.Lang) => set({ lang: l })
@@ -35,6 +35,8 @@ export function t(text: string, fill?: Record<string, string | number>): string 
 export const k = <T extends string>(text: T) => text
 export const num = (x: string | number) => time.digits(x, now)
 export const prayer = (id: PrayerId) => (now === 'bn' ? PRAYER_BN : PRAYER_NAME)[id]
+/** "Sahih al-Bukhari 6306" as people read it. The English text stays the one that links are made from. */
+export const source = (ref: string) => (now === 'bn' ? num(books.reduce((s, [en, bn]) => s.replaceAll(en, bn), ref)) : ref)
 /** A time or a date must never break over two lines */
 const whole = (s: string) => s.replace(/ /g, '\u00a0')
 export const clock = (ms: number) => whole(time.clock(ms, now))

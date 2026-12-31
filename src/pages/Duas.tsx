@@ -5,7 +5,7 @@ import { num, t } from '../lib/lang'
 import { dayLog, today, useStore } from '../lib/store'
 import { Icon } from '../ui/Icon'
 
-const TIMES = ['morning', 'evening', 'sleep', 'after-prayer'], plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0670\u06d6-\u06ed'’`-]/g, '')
+const TIMES = ['morning', 'evening', 'sleep', 'after-prayer'], plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0670\u06d6-\u06ed\u200c'‘’`-]/g, '')
 export default function Duas() {
   const { groups, duas } = useData('duas'), [q, setQ] = useState(''), [daily, setDaily] = useState(false), done = useStore((s) => dayLog(s, today()).done), favs = useStore((s) => s.favs), mine = favs.filter((id) => duas.some((d) => d.id === id)).length
   const word = plain(useDeferredValue(q).trim()), text = useMemo(() => new Map(duas.map((d) => [d.id, plain(`${d.title} ${d.en} ${d.la} ${d.ar} ${d.groups.map((g) => groups.find((x) => x.id === g)!).map((g) => `${g.name} ${g.hint}`).join(' ')}`)])), [duas, groups])
@@ -21,7 +21,7 @@ export default function Duas() {
       </div>
       {word ? (
         <section aria-live="polite"><p className="hint">{found.length ? t('{n} found', { n: found.length }) : t('Nothing found for "{word}". Try one simple word, like "travel" or "sick".', { word: q.trim() })}</p>
-          <ul className="rows">{found.slice(0, 40).map((d) => <li key={d.id}><Link href={`/duas/${d.groups[0]}#${d.id}`}><span><b>{d.title}</b><small>{d.en}</small></span><Icon name="right" size={20} /></Link></li>)}</ul></section>
+          <ul className="rows">{found.slice(0, 40).map((d) => <li key={d.id}><Link href={`/duas/${d.groups[0]}#${d.id}`}><span><b>{d.title}</b><small lang={d.english ? 'en' : undefined}>{d.en}</small></span><Icon name="right" size={20} /></Link></li>)}</ul></section>
       ) : (
         <>
           <Link href="/duas/mine" className="mine"><Icon name="heart" size={22} /><span><b>{t('My duas')}</b><small>{mine ? t('The ones you keep close') : t('Tap the heart on a dua to keep it here')}</small></span>{mine > 0 && <em>{num(mine)}</em>}<Icon name="right" size={20} /></Link>

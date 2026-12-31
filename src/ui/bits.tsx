@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import { toggle, usePlayer } from '../lib/audio'
-import { k, t } from '../lib/lang'
+import { k, source, t } from '../lib/lang'
 import { useStore } from '../lib/store'
 import { Icon } from './Icon'
 
@@ -33,8 +33,10 @@ export const Switch = ({ on, label, hint, onChange, disabled }: { on: boolean; l
 )
 /** Sources are always shown. Sunnah.com and Quran references open the text itself. */
 export function Source({ text, url }: { text: string; url?: string }) {
-  return <p className="source">{url ? <a href={url} target="_blank" rel="noreferrer">{text}</a> : text}</p>
+  const name = source(text); return <p className="source">{url ? <a href={url} target="_blank" rel="noreferrer">{name}</a> : name}</p>
 }
+/** Shown under a meaning that is still in English on the Bangla pages. */
+export const StillEnglish = () => <p className="hint">{t('We have no trusted Bangla translation of these words yet, so they are in English.')}</p>
 /** Some quotes are cut from the middle of a hadith and lost their first or last quote mark. */
 export function quoted(text: string) {
   const first = /["“”]/.exec(text), start = first && /["”]/.test(first[0]) && first.index > 0 && /\S/.test(text[first.index - 1]) && text[first.index - 1] !== '('

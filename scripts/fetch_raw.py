@@ -9,6 +9,9 @@ FILES |= {f'fit-{c}.json': f'{FIT}/{c}/en.json' for c in ['morning-dhikr', 'even
 FILES |= {f'h-eng-{b}.json': f'{HAD}/eng-{b}.min.json' for b in ['bukhari', 'muslim', 'nawawi', 'tirmidhi', 'abudawud', 'ibnmajah', 'nasai']}
 FILES |= {f'h-ara-{b}.json': f'{HAD}/ara-{b}.min.json' for b in ['bukhari', 'muslim', 'tirmidhi', 'abudawud', 'ibnmajah', 'nasai']}
 FILES |= {f'q-{e}.json': f'{QUR}/{e}.min.json' for e in ['ara-quranuthmanihaf', 'eng-ummmuhammad', 'ara-quran-la']}
+# Bangla: hadith, the Quran by Dr Abu Bakr Muhammad Zakaria, and the duas of Hisnul Muslim
+FILES |= {f'h-ben-{b}.json': f'{HAD}/ben-{b}.min.json' for b in ['bukhari', 'muslim', 'nawawi', 'tirmidhi', 'abudawud']}
+FILES |= {'q-ben-abubakrzakaria.json': f'{QUR}/ben-abubakrzakaria.min.json', 'deenone.json': 'https://raw.githubusercontent.com/riadmonir/dua-api/main/deenone_all_duas.json'}
 def grab(item):
     name, url = item; path = RAW / name
     if path.exists(): return

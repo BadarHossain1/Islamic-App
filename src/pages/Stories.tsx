@@ -2,7 +2,7 @@ import { Link, useParams } from 'wouter'
 import { playVoice } from '../lib/audio'
 import { useData } from '../lib/data'
 import { t } from '../lib/lang'
-import { Arabic, Head, PlayButton, Source, quoted } from '../ui/bits'
+import { Arabic, Head, PlayButton, Source, StillEnglish, quoted } from '../ui/bits'
 
 export default function Stories() {
   const { id } = useParams<{ id?: string }>(), list = useData('stories'), i = list.findIndex((s) => s.id === id), s = list[i]
@@ -19,7 +19,7 @@ export default function Stories() {
       <Head title={s.title} back={t('All stories')} to="/learn/stories"><p>{s.when}</p></Head>
       <div className="actions"><PlayButton id={`story:${s.id}`} label={s.title} text={t('Listen')} start={() => playVoice(`story:${s.id}`, s.title, t('Computer voice'))} /></div>
       <p className="big">{s.body}</p>
-      <figure>{s.quote.ar && <Arabic>{s.quote.ar}</Arabic>}<blockquote>{quoted(s.quote.text)}</blockquote><Source text={s.quote.ref} url={s.quote.url} /></figure>
+      <figure>{s.quote.ar && <Arabic>{s.quote.ar}</Arabic>}<blockquote lang={s.quote.english ? 'en' : undefined}>{quoted(s.quote.text)}</blockquote>{s.quote.english && <StillEnglish />}<Source text={s.quote.ref} url={s.quote.url} /></figure>
       <p className="lesson"><b>{t('What we learn:')}</b> {s.lesson}</p>
       <p className="hint">{t('The story is a short summary in our own words. The quote is word for word from its source.')}</p>
       <Link href={`/learn/stories/${next.id}`} className="btn">{t('Next: {name}', { name: next.title })}</Link>

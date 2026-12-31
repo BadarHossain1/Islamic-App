@@ -1,12 +1,14 @@
 # What a person should still check
 
-A script compared the references in the six main hadith books with the texts themselves: 184 of 192 matched. The other 8 were looked at by hand: the hadith supports the practice in other words, or covers one part of a longer dua. The things below cannot be checked by a script.
+A script compared the references in the six main hadith books with the texts themselves: 186 of 194 matched. The other 8 were looked at by hand: the hadith supports the practice in other words, or covers one part of a longer dua. The things below cannot be checked by a script.
 
 ## Someone with Islamic knowledge
 - [ ] The 36 stories and their lessons (Learn, then "His life, in order"). They are summaries. Numbers such as army sizes come from well-known books about his life.
 - [ ] The 30 memory hints (Learn, then "Duas to learn by heart").
 - [ ] The short advice under each of the 99 names.
 - [ ] The surah reminders and their reasons (Surahs).
+- [ ] The questions and answers in the weekly quiz, the zakat page (what counts, the limit in silver, 2.5%), and the text on the Ramadan, fasts and missed prayers pages.
+- [ ] Two stories now quote a different hadith than before: Khadijah (Sahih al-Bukhari 7497) and the man in the mosque (Sahih al-Bukhari 6128). One hadith in the list was changed from Sahih Muslim 195 to 194.
 - [ ] References from other books, which the script could not open:
   - By You we enter the morning: Al-Adab al-Mufrad 1199
   - For health in body, hearing and sight: Al-Adab al-Mufrad 701
@@ -29,5 +31,14 @@ A script compared the references in the six main hadith books with the texts the
 - [ ] All 99 names use a computer voice.
 - [ ] Two evening duas may play a recording with the morning words: number 5 and number 14 in the Evening list.
 
+## Someone who reads Bangla well, ideally with Islamic knowledge
+Copied from published translations: the meaning of the duas, hadith and verses, and how to say most duas. Nothing was translated by a computer.
+- [ ] **Written for this app in simple Bangla, please read all of it:** titles, notes and reasons under the duas, the memory hints and small pieces in the lessons, the advice under the 99 names, the 36 stories and their lessons, the surah reminders, and all button and page text.
+- [ ] **How to say these duas was written by hand**, because the source had none: Do not burden us beyond our strength, The thankful dua of Sulayman, Thanks for myself, my parents and my children, Make me and my children steady in prayer, Forgive me, my parents and the believers, and Mercy and the right way. For a few others (such as The dua of Yunus in the whale, and Good in this world and the next) it was put together from the lesson pieces.
+- [ ] **Still in English**, because no trusted Bangla was found: the meaning of the dua when leaving the mosque, and the hadith in the story of the funeral. The app says so in a small note.
+- [ ] **Where the dua texts come from:** a public collection ([riadmonir/dua-api](https://github.com/riadmonir/dua-api)) that does not clearly say who translated them. Please compare some with a printed Hisnul Muslim in Bangla.
+- [ ] **Typing mistakes in the published files that were put right:** ৰ → র, ত্রমণ → ভ্রমণ, দুক্ষি-কষ্টে → দুঃখ-কষ্টে, আমারা নিজেদের → আমরা নিজেদের, প্রত্তাবর্তন → প্রত্যাবর্তন, মক্কা্বাসী → মক্কাবাসী, আল্লাহরপবিত্রতা → আল্লাহর পবিত্রতা, ধৈয্যধারণ → ধৈর্যধারণ, উপেদশ → উপদেশ, শক্রতা → শত্রুতা, পূর্ববতী → পূর্ববর্তী, সম্ভষ্টি → সন্তুষ্টি, অশ্বস্তি → অস্বস্তি, ‘সামাদ' → ‘সামাদ’, গ্রহন করে → গ্রহণ করে, কয়েমকারী → কায়েমকারী.
+
 ## Permission
+- [ ] The Bangla dua collection gives its licence only in its README file. Check it before sharing the app more widely than family and friends.
 - [ ] Ask hisnmuslim.com if family and friends may use their recordings through this app. No terms of use were found on their site.

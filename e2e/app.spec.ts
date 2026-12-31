@@ -4,6 +4,8 @@ import { expect, test, type Page } from '@playwright/test'
 const at = (hhmm: string, day = '2027-01-08') => new Date(`${day}T${hhmm}:00+06:00`)
 const seed = (page: Page, s: object) => page.addInitScript((x) => { if (!localStorage.getItem('islamic-app')) localStorage.setItem('islamic-app', JSON.stringify({ v: 1, ...x })) }, s)
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('islamic-app')!))
+/** Things that go past the edge of the screen. The page clips them, so scrollWidth alone does not show it. */
+const cut = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.page *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('svg, [aria-hidden=true]') }).slice(0, 3).map((e) => `past the edge: ${e.tagName}.${e.className} ${e.textContent!.slice(0, 30)}`))
 /** Wait until the service worker runs this page, so offline use is ready. */
 const ready = (page: Page) => page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })) })
 
@@ -56,6 +58,19 @@ test('language: Bangla is chosen once, stays, and changes back', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('আসর'); await expect(page.locator('html')).toHaveAttribute('lang', 'bn'); await expect(page.locator('.tip-lang')).toHaveCount(0)
   await page.reload(); await expect(page.getByRole('button', { name: 'আসর পড়েছি' })).toBeVisible(); await expect(page.locator('.five')).toContainText('৩:৫')
   await page.goto('/settings'); await page.getByRole('button', { name: 'English' }).tap(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings'); expect((await saved(page)).lang).toBe('en')
+})
+test('language: duas, hadith, stories and verses come in Bangla, and still do offline', async ({ page, context }) => {
+  await seed(page, { lang: 'bn', district: 47 }); await page.goto('/duas/mosque'); await ready(page); const duas = page.locator('.dua'), note = page.getByText('নির্ভরযোগ্য বাংলা অনুবাদ এখনো')
+  await expect(duas.first()).toContainText('মসজিদে ঢোকার সময়'.normalize('NFC')); await expect(note).toHaveCount(1); await expect(page.locator('.dua [lang=en]')).toHaveCount(1)
+  await page.goto('/learn/stories/funeral'); await expect(note).toBeVisible(); await expect(page.getByRole('link', { name: 'সহিহ বুখারি ১৩১২' })).toBeVisible()
+  await page.goto('/learn/hadith'); await expect(page.locator('.hadith').first()).toContainText('সহিহ বুখারি ১০'); await expect(page.locator('.hadith [lang=en]')).toHaveCount(0)
+  await page.goto('/surahs/114'); await expect(page.locator('.verses li').first()).toContainText('মানুষের রবের')
+  await context.setOffline(true); await page.reload(); await expect(page.locator('.verses li').first()).toContainText('মানুষের রবের')
+  await page.goto('/settings'); await page.getByRole('button', { name: 'English' }).tap(); await page.goto('/duas/mosque'); await expect(duas.first()).toContainText('Entering the mosque'); await expect(note).toHaveCount(0)
+})
+test('Bangla: every hadith fits a small screen', async ({ page }) => {
+  await seed(page, { lang: 'bn', district: 47 }); await page.setViewportSize({ width: 320, height: 640 }); await page.goto('/learn/hadith'); const all = page.locator('.hadith'); await all.first().waitFor()
+  await expect.poll(async () => { await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); return all.count() }, { intervals: [150], timeout: 20_000 }).toBe(101); expect(await cut(page)).toEqual([])
 })
 test('prayer: another district changes the times and stays chosen', async ({ page }) => {
   await page.clock.setFixedTime(at('10:00')); await page.goto('/prayer'); const times = page.getByRole('table'); const dhaka = await times.innerText()
@@ -154,7 +169,7 @@ test.use({ serviceWorkers: 'block' })
 for (const path of PAGES) for (const [theme, lang] of [['light', 'en'], ['dark', 'en'], ['light', 'bn']]) test(`page ${path} is easy to read and use, ${theme}, ${lang}`, async ({ page }) => {
   await seed(page, { theme, lang, district: 47 }); await page.setViewportSize({ width: 320, height: 640 }); const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message))
   await page.goto(path); await page.locator('h1').first().waitFor(); await page.waitForTimeout(350)
-  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push('wider than the screen')
+  bad.push(...await cut(page))
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
   for (const v of r.violations) bad.push(`${v.id} (${v.nodes.length}) ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`)
   expect(bad).toEqual([])
@@ -163,7 +178,7 @@ for (const [theme, lang] of [['light', 'en'], ['dark', 'bn']]) test(`Ramadan, th
   await seed(page, { theme, lang, district: 47, fasts: { '2027-02-09': 'yes', '2027-02-10': 'owed' } }); await page.setViewportSize({ width: 320, height: 640 }); const bad: string[] = []
   for (const [path, time, day, tap] of [['/', '17:40', '2027-02-13'], ['/', '19:30', '2027-02-07'], ['/ramadan', '20:00', '2027-03-03'], ['/fasts', '10:00', '2027-03-11'], ['/ramadan', '14:00', '2027-02-13', '.days30 li:nth-child(2) button']]) {
     await page.clock.setFixedTime(at(time!, day)); await page.goto(path!); await page.locator('h1').first().waitFor(); if (tap) await page.locator(tap).tap(); await page.waitForTimeout(350)
-    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(`${path} ${day}: wider than the screen`)
+    bad.push(...(await cut(page)).map((x) => `${path} ${day} ${x}`))
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze(); for (const v of r.violations) bad.push(`${path} ${day} ${v.id} ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`)
   }
   expect(bad).toEqual([])
