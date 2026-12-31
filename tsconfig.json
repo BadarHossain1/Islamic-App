@@ -4,5 +4,5 @@
     "jsx": "react-jsx", "strict": true, "skipLibCheck": true, "resolveJsonModule": true, "noEmit": true, "allowImportingTsExtensions": true,
     "isolatedModules": true, "types": ["vite/client", "node"], "noUnusedLocals": true
   },
-  "include": ["src", "shared", "server", "api", "tests", "vite.config.ts"]
+  "include": ["src", "shared", "server", "api", "tests", "e2e/*.ts", "vite.config.ts", "playwright.config.ts"]
 }

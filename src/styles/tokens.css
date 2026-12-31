@@ -1,0 +1,81 @@
+/* Hallmark · macrostructure: app shell, sky-led (custom) · tone: calm, luminous · anchor hue: lapis 262 + saffron 72
+ * theme: custom · vibe: "tilework, moving sky, amber glass beads"
+ * paper oklch(97.2% 0.008 225) · accent oklch(77% 0.15 72) · Reem Kufi + Figtree + Amiri Quran
+ * axes: light / geometric-kufi / blue with warm sun */
+:root {
+  color-scheme: light;
+  --color-paper: oklch(97.2% 0.008 225);
+  --color-paper-2: oklch(93.6% 0.016 228);
+  --color-card: oklch(99.3% 0.004 225);
+  --color-ink: oklch(24% 0.05 262);
+  --color-ink-2: oklch(41% 0.04 258);
+  --color-muted: oklch(49% 0.032 252);
+  --color-rule: oklch(87.5% 0.018 232);
+  --color-lapis: oklch(41% 0.13 262);
+  --color-lapis-press: oklch(35% 0.125 262);
+  --color-on-lapis: oklch(97.5% 0.01 225);
+  --color-on-lapis-2: oklch(86% 0.035 240);
+  --color-accent: oklch(77% 0.15 72);
+  --color-accent-soft: oklch(93% 0.05 82);
+  --color-on-accent: oklch(26% 0.055 60);
+  --color-done: oklch(47% 0.09 192);
+  --color-done-soft: oklch(92.5% 0.035 195);
+  --color-danger: oklch(50% 0.17 27);
+  --color-focus: oklch(52% 0.2 262);
+  --color-dusk: oklch(43% 0.14 10);
+  --color-scrim: oklch(20% 0.05 262 / 0.55);
+  --color-shadow: oklch(30% 0.06 262 / 0.1);
+  /* Tasbeeh room is always night */
+  --color-night: oklch(21% 0.062 264);
+  --color-night-2: oklch(28% 0.07 264);
+  --color-night-ink: oklch(95% 0.012 230);
+  --color-night-muted: oklch(77% 0.035 240);
+  --color-cord: oklch(62% 0.07 60);
+  --color-bead-hi: oklch(93% 0.09 88);
+  --color-bead: oklch(73% 0.155 66);
+  --color-bead-lo: oklch(42% 0.115 46);
+  --color-mark-hi: oklch(92% 0.05 195);
+  --color-mark: oklch(66% 0.1 198);
+  --color-mark-lo: oklch(35% 0.07 215);
+
+  --font-display: 'Reem Kufi Variable', 'Amiri Quran', 'Trebuchet MS', sans-serif;
+  --font-body: 'Figtree Variable', 'Amiri Quran', system-ui, sans-serif;
+  --font-arabic: 'Amiri Quran', 'Traditional Arabic', serif;
+
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.625rem; --text-2xl: 2.125rem; --text-hero: clamp(2.75rem, 14vw, 3.75rem);
+  --arabic-scale: 1;
+  --text-arabic: calc(1.75rem * var(--arabic-scale)); --text-arabic-lg: calc(2.25rem * var(--arabic-scale));
+
+  --space-2xs: 0.25rem; --space-xs: 0.5rem; --space-sm: 0.75rem; --space-md: 1rem; --space-lg: 1.5rem; --space-xl: 2rem; --space-2xl: 3rem;
+  --radius-sm: 0.625rem; --radius-md: 1rem; --radius-lg: 1.5rem; --radius-full: 999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-press: 100ms; --dur-short: 180ms; --dur-med: 280ms;
+  --nav-h: 4.25rem; --gutter: 1.25rem; --measure: 40rem;
+  --z-nav: 10; --z-player: 11; --z-sheet: 20; --z-toast: 30;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: oklch(18% 0.042 264);
+  --color-paper-2: oklch(24.5% 0.05 264);
+  --color-card: oklch(22% 0.047 264);
+  --color-ink: oklch(94.5% 0.012 230);
+  --color-ink-2: oklch(83% 0.024 238);
+  --color-muted: oklch(73% 0.032 242);
+  --color-rule: oklch(33% 0.045 262);
+  --color-lapis: oklch(50% 0.135 262);
+  --color-on-lapis-2: oklch(92% 0.025 240);
+  --color-lapis-press: oklch(44% 0.13 262);
+  --color-accent-soft: oklch(33% 0.055 70);
+  --color-done: oklch(79% 0.09 192);
+  --color-done-soft: oklch(31% 0.05 200);
+  --color-danger: oklch(76% 0.13 27);
+  --color-focus: oklch(80% 0.12 240);
+  --color-shadow: oklch(8% 0.03 264 / 0.4);
+}
+/* The sky. s1 is far from the sun, s5 is next to it. */
+:is(.sky, .fringe) { --s1: oklch(47% 0.12 252); --s2: oklch(54% 0.12 247); --s3: oklch(61% 0.115 242); --s4: oklch(69% 0.1 236); --s5: oklch(79% 0.075 225); --sun: oklch(95% 0.09 95); --land: oklch(33% 0.09 258); --sky-ink: oklch(98.5% 0.008 225); }
+:is(.sky, .fringe)[data-sky='fajr'] { --s1: oklch(28% 0.09 272); --s2: oklch(34% 0.1 282); --s3: oklch(42% 0.105 305); --s4: oklch(53% 0.12 350); --s5: oklch(68% 0.13 35); --sun: oklch(88% 0.12 72); --land: oklch(20% 0.06 268); }
+:is(.sky, .fringe)[data-sky='morning'] { --s1: oklch(48% 0.11 245); --s2: oklch(55% 0.105 238); --s3: oklch(63% 0.095 228); --s4: oklch(74% 0.075 210); --s5: oklch(87% 0.07 95); --sun: oklch(96% 0.1 95); --land: oklch(34% 0.08 250); }
+:is(.sky, .fringe)[data-sky='asr'] { --s1: oklch(43% 0.1 252); --s2: oklch(49% 0.09 242); --s3: oklch(57% 0.075 215); --s4: oklch(70% 0.09 95); --s5: oklch(82% 0.125 82); --sun: oklch(95% 0.1 92); --land: oklch(29% 0.07 255); }
+:is(.sky, .fringe)[data-sky='maghrib'] { --s1: oklch(30% 0.095 290); --s2: oklch(38% 0.125 325); --s3: oklch(47% 0.155 5); --s4: oklch(60% 0.175 32); --s5: oklch(75% 0.165 62); --sun: oklch(91% 0.13 88); --land: oklch(19% 0.06 285); }
+:is(.sky, .fringe)[data-sky='isha'] { --s1: oklch(20% 0.06 264); --s2: oklch(23.5% 0.068 263); --s3: oklch(28% 0.075 261); --s4: oklch(33.5% 0.08 258); --s5: oklch(41% 0.082 254); --sun: oklch(94% 0.035 95); --land: oklch(13.5% 0.04 266); }
