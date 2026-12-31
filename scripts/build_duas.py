@@ -160,6 +160,13 @@ add('adhan-after', 'mosque', h(25, 'After the adhan', ref='Sahih al-Bukhari 614'
 add('food-start', 'food', f('daily-dua', 4, 'Before eating', audio='hisn:210')); add('food-forgot', 'food', f('daily-dua', 5, 'If you forgot Bismillah', ref='Sunan Abi Dawud 3767'))
 add('food-end', 'food', h(180, 'After eating')); add('food-host', 'food people', h(182, 'For the person who fed you'))
 add('fast-open', 'fasting', h(176, 'Breaking your fast')); add('fast-host', 'fasting food', h(184, 'When someone gives you iftar'))
+def from_book(book, n, title, ar, la, en, **o):
+    """A dua that is only in the hadith itself. The build stops when the words are not in the book."""
+    for lang, words in (('ara', ar), ('eng', en)):
+        text = next(x['text'] for x in load(f'h-{lang}-{book}.json')['hadiths'] if x['hadithnumber'] == n); same = lambda s: re.sub(r'\s+', ' ', unicodedata.normalize('NFC', s))
+        assert same(words) in same(text), (book, n, lang)
+    return dict(title=title, ar=ar, la=la, en=en + '.', times=1, audio='tts', **o)
+add('fast-qadr', 'fasting forgiveness', from_book('ibnmajah', 3850, 'On Laylat al-Qadr', 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', "Allahumma innaka 'afuwwun tuhibbul-'afwa, fa'fu 'anni", 'O Allah, You are Forgiving and love forgiveness, so forgive me', ref='Sunan Ibn Majah 3850; Jami` at-Tirmidhi 3513', note='For the last ten nights of Ramadan.'))
 # Travel
 add('travel-ride', 'travel', h(206, 'Getting into a car or vehicle')); add('travel-journey', 'travel', h(207, 'Starting a journey', ref='Sahih Muslim 1342'))
 add('travel-family', 'travel family', h(211, 'To the family you leave behind')); add('travel-traveller', 'travel people', h(212, 'To someone who is leaving'))
@@ -190,7 +197,7 @@ add('guide-kahf', 'guidance hardship', q(18, 10, 'Mercy and the right way', ar='
 GROUPS = [('morning', 'Morning', 'After Fajr'), ('evening', 'Evening', 'From Asr to Maghrib'), ('sleep', 'Before sleep', 'When you lie down'), ('waking', 'Waking up', 'First words of the day'), ('after-prayer', 'After prayer', 'Once you finish salah'),
  ('hardship', 'Worry and hard times', 'Grief, fear, big decisions'), ('money', 'Money and debt', 'When things are tight'), ('joy', 'Good news and thanks', 'Happy moments'), ('sickness', 'Sickness and pain', 'For you or someone else'), ('death', 'Graves and funerals', 'Visiting a grave, comforting others'),
  ('forgiveness', 'Forgiveness', 'Turning back to Allah'), ('guidance', 'Guidance and knowledge', 'Heart, study, speaking'), ('work', 'Work and study', 'Tasks, exams, decisions'), ('family', 'Family', 'Parents, marriage, children'), ('people', 'People and manners', 'Anger, thanks, sneezing'),
- ('home', 'Home and clothes', 'Leaving, entering, dressing'), ('wudu', 'Bathroom and wudu', 'Before and after'), ('mosque', 'Mosque and adhan', 'Going in, going out'), ('food', 'Food', 'Before and after eating'), ('fasting', 'Fasting', 'Iftar and new moon'), ('travel', 'Travel', 'Car, journey, new places'), ('weather', 'Weather', 'Rain, wind, thunder')]
+ ('home', 'Home and clothes', 'Leaving, entering, dressing'), ('wudu', 'Bathroom and wudu', 'Before and after'), ('mosque', 'Mosque and adhan', 'Going in, going out'), ('food', 'Food', 'Before and after eating'), ('fasting', 'Fasting', 'Iftar, new moon and Laylat al-Qadr'), ('travel', 'Travel', 'Car, journey, new places'), ('weather', 'Weather', 'Rain, wind, thunder')]
 DAILY = {'morning', 'evening', 'sleep', 'waking', 'after-prayer', 'home', 'wudu', 'food'}
 
 # small hand fixes: leftover notes inside the source texts

@@ -19,7 +19,7 @@ const call = async (path: string, method: string, data?: unknown) => {
   return out
 }
 const worker = () => Promise.race([navigator.serviceWorker.ready, new Promise<never>((_, no) => setTimeout(() => no(new Error(t('The app is still getting ready. Close it, open it again and try once more.'))), 8000))])
-const save = async (s: PushSubscription) => { const st = getState(); await call('subscribe', 'POST', { subscription: s.toJSON(), district: st.district ?? 0, prefs: { ...st.alerts, lang: lang() } }) }
+const save = async (s: PushSubscription) => { const st = getState(); await call('subscribe', 'POST', { subscription: s.toJSON(), district: st.district ?? 0, prefs: { ...st.alerts, lang: lang(), moon: st.moon } }) }
 
 /** Runs when the app opens: checks what this phone can do and refreshes its alert address. */
 export async function checkAlerts() {

@@ -1,24 +1,15 @@
 import { useSyncExternalStore } from 'react'
-import { DEFAULT_ALERTS, type AlertPrefs } from '../../shared/alerts'
-import districts from '../data/districts.json'
+import { correct } from '../../shared/hijri'
 import { dayTimes, type PrayerId } from '../../shared/prayer'
-import { addDays, dhaka, type Lang } from '../../shared/time'
+import { addDays, dhaka } from '../../shared/time'
+import districts from '../data/districts.json'
+import { REVIEW, clean, type DayLog, type Fast, type OwedId, type State } from './state'
+export type { State, DayLog } from './state'
 
-export interface DayLog { prayers: PrayerId[]; done: string[]; reps: Record<string, number>; tasbih: number }
-export interface Bead { count: number; rounds: number; total: number }
-export interface LessonLog { level: number; due: string }
-export interface State {
-  v: 1; lang: Lang | null; district: number | null; theme: 'auto' | 'light' | 'dark'; size: number; latin: boolean; english: boolean; tipOff: boolean
-  dhikr: string; beads: Record<string, Bead>; days: Record<string, DayLog>
-  lessons: Record<string, LessonLog>; names: number[]; alertsOn: boolean; alerts: AlertPrefs
-}
 const KEY = 'islamic-app'
-const FIRST: State = { v: 1, lang: null, district: null, theme: 'auto', size: 1, latin: true, english: true, tipOff: false, dhikr: 'subhanallah', beads: {}, days: {}, lessons: {}, names: [], alertsOn: false, alerts: DEFAULT_ALERTS }
 const EMPTY: DayLog = { prayers: [], done: [], reps: {}, tasbih: 0 }
 
-function load(): State {
-  try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s?.v === 1 ? { ...FIRST, ...s, alerts: { ...DEFAULT_ALERTS, ...s.alerts } } : FIRST } catch { return FIRST }
-}
+function load(): State { try { return clean(JSON.parse(localStorage.getItem(KEY) ?? 'null')) } catch { return clean(null) } }
 let state = load()
 const subs = new Set<() => void>()
 const tell = () => subs.forEach((f) => f())
@@ -39,6 +30,8 @@ export const placeOf = (id: number | null) => districts.find((d) => d.id === id)
 export const usePlace = () => placeOf(useStore((s) => s.district))
 /** The app's day starts at Fajr, so duas read at 12:30 at night still count for the day that is ending. */
 export function appDay(now: number, place = placeOf(state.district)) { const k = dhaka(now).key; return now < dayTimes(k, place).fajr ? addDays(k, -1) : k }
+/** The day for the Islamic date: after Maghrib it is already tomorrow. */
+export function islamicDay(now: number, place = placeOf(state.district)) { const k = dhaka(now).key; return now >= dayTimes(k, place).maghrib ? addDays(k, 1) : k }
 export const today = () => appDay(Date.now())
 export const dayLog = (s: State, key: string): DayLog => s.days[key] ?? EMPTY
 export function editDay(key: string, change: (d: DayLog) => Partial<DayLog>) {
@@ -64,7 +57,24 @@ export function countBead(id: string, target: number): boolean {
   return full
 }
 /** When to look at a learned dua again: 1, 3, 7, 14, 30, then every 60 days. */
-export const REVIEW = [1, 3, 7, 14, 30, 60]
 export function reviewed(id: string, knew: boolean) {
   set((s) => { const level = knew ? Math.min((s.lessons[id]?.level ?? -1) + 1, REVIEW.length - 1) : 0; return { lessons: { ...s.lessons, [id]: { level, due: addDays(today(), REVIEW[level]) } } } })
+}
+
+export const toggleFav = (id: string) => set((s) => ({ favs: s.favs.includes(id) ? s.favs.filter((x) => x !== id) : [id, ...s.favs] }))
+/** Changes how many are left. `made` goes up only when one was really made up. */
+export const oweMore = (id: OwedId, by: number, made = 0) => set((s) => { const o = s.owed[id] ?? { left: 0, made: 0 }; return { owed: { ...s.owed, [id]: { left: Math.max(0, o.left + by), made: Math.max(0, o.made + made) } } } })
+/** Marks a day of fasting. A day that was added to the missed fasts and turns out to be fasted is taken off again. */
+export function markFast(key: string, f: Fast | null) {
+  const old = state.fasts[key]
+  if (old === 'owed' && f !== 'owed') oweMore('fasts', -1); if (f === 'owed' && old !== 'owed') oweMore('fasts', 1)
+  set((s) => { const { [key]: _, ...rest } = s.fasts; return { fasts: f ? { ...rest, [key]: f } : rest } })
+}
+/** One day up or down, when the date is not the same as at the local mosque. */
+export const correctDate = (key: string, by: 1 | -1) => set((s) => ({ moon: correct(key, by, s.moon) }))
+/** Everything except what belongs to this one phone. */
+export const packed = () => { const { alertsOn, ...rest } = state; return { app: 'noor', saved: new Date().toISOString(), data: rest } }
+/** Reads a saved file. Null when it is not a file from this app. */
+export function unpack(text: string): { saved: string; data: State } | null {
+  try { const x = JSON.parse(text); return x?.app === 'noor' && x.data?.v === 1 ? { saved: String(x.saved), data: { ...clean(x.data), alertsOn: state.alertsOn } } : null } catch { return null }
 }

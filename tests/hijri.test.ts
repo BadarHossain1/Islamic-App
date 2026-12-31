@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_ALERTS, cleanPrefs, eventsForDay, type AlertPrefs } from '../shared/alerts'
-import { cleanMoon, fastsFor, hijri, hijriText, moonQuestion } from '../shared/hijri'
+import { cleanMoon, correct, fastsFor, hijri, hijriText, moonQuestion } from '../shared/hijri'
 import { dayTimes } from '../shared/prayer'
 import { MIN, addDays, at, dhaka } from '../shared/time'
 
@@ -22,6 +22,11 @@ describe('Islamic date', () => {
   it('moves the month to the answer, and later months stay close to the calendar', () => {
     expect(hijriText(hijri('2027-02-08', { '1448-9': '2027-02-08' }))).toBe('1 Ramadan 1448'); expect(hijriText(hijri('2027-03-10', { '1448-10': '2027-03-10' }))).toBe('1 Shawwal 1448')
     expect(hijri('2027-06-07', { '1448-9': '2027-02-08' })).toMatchObject({ m: 1, d: 1 })
+  })
+  it('moves the date by one day, up or down, on any day of the year', () => {
+    for (let k = '2026-12-31'; k < '2028-03-01'; k = addDays(k, 1)) for (const by of [1, -1] as const) {
+      const now = hijri(k), next = hijri(k, correct(k, by)), ok = by === 1 ? (next.d === now.d + 1 || (next.d === 1 && now.d >= 29)) : (next.d === now.d - 1 || (now.d === 1 && next.d >= 29)); expect([k, by, now.d, next.d, ok]).toEqual([k, by, now.d, next.d, true])
+    }
   })
   it('throws away corrections that make no sense', () => { expect(cleanMoon({ '1448-9': '2027-02-08', '1448-10': '2027-06-01', x: 1, '1448-11': 'soon' })).toEqual({ '1448-9': '2027-02-08' }); expect(cleanMoon(null)).toEqual({}); expect(cleanMoon('x')).toEqual({}) })
 })

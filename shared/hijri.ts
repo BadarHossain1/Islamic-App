@@ -14,19 +14,28 @@ export const MONTH_NAME: Record<Lang, string[]> = {
 export const monthId = (y: number, m: number) => `${y}-${m}`
 export const nextMonth = (y: number, m: number) => (m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 })
 
-let memo: { moon: string; months: { y: number; m: number; start: string }[] } | undefined
+interface Month { y: number; m: number; start: string }
+/** Every month start we expect, with its day number, made once. */
+let plain: (Month & { id: string; n: number })[] | undefined
+function expected() {
+  if (plain) return plain
+  let { y, m } = FROM, n = dayNumber(FROM.key) + LATER; plain = []
+  for (let i = 0; i <= LONG.length; i++) { plain.push({ y, m, id: monthId(y, m), n, start: addDays(FROM.key, n - dayNumber(FROM.key)) }); n += LONG[i] === '1' ? 30 : 29; ({ y, m } = nextMonth(y, m)) }
+  return plain
+}
+const memo = new Map<string, Month[]>()
 /** All month starts. An answer about the moon wins, but a month always has 29 or 30 days. */
-function months(moon: Moon) {
-  const id = JSON.stringify(moon); if (memo?.moon === id) return memo.months
-  let { y, m } = FROM, table = FROM.key; const out: { y: number; m: number; start: string }[] = []
-  for (let i = 0; i <= LONG.length; i++) {
-    const last = out.at(-1); 
+function months(moon: Moon): Month[] {
+  const id = JSON.stringify(moon), old = memo.get(id); if (old) return old
+  let last = NaN; const out: Month[] = []
+  for (const x of expected()) {
     // Ramadan counts as 30 days until someone says the moon was seen, so nobody misses sehri on a day that is still Ramadan
-    let start = moon[monthId(y, m)] ?? (m === 10 && last ? addDays(last.start, 30) : addDays(table, LATER))
-    if (last) { const n = dayNumber(start) - dayNumber(last.start); if (n < 29) start = addDays(last.start, 29); if (n > 30) start = addDays(last.start, 30) }
-    out.push({ y, m, start }); table = addDays(table, LONG[i] === '1' ? 30 : 29); ({ y, m } = nextMonth(y, m))
+    let n = moon[x.id] ? dayNumber(moon[x.id]) : x.m === 10 && last ? last + 30 : x.n
+    if (last) n = Math.min(last + 30, Math.max(last + 29, n))
+    out.push(n === x.n ? x : { y: x.y, m: x.m, start: addDays(x.start, n - x.n) }); last = n
   }
-  memo = { moon: id, months: out }; return out
+  if (memo.size > 9) memo.clear()
+  memo.set(id, out); return out
 }
 /** The Islamic date of a day. The Islamic day itself begins at Maghrib of the evening before. */
 export function hijri(key: string, moon: Moon = {}): Hijri {
@@ -45,11 +54,21 @@ export function moonQuestion(key: string, afterMaghrib: boolean, moon: Moon = {}
   return moon[id] ? null : { id, m: next.m, seen: addDays(night, 1), notSeen: addDays(night, 2) }
 }
 
+/** Moves the date of a day by one, for someone whose mosque says something else. Months before it move too when they have to. */
+export function correct(key: string, by: 1 | -1, moon: Moon = {}): Moon {
+  const all = months(moon), h = hijri(key, moon), out = { ...moon }
+  for (let i = all.findIndex((x) => x.y === h.y && x.m === h.m), start = addDays(h.start, -by); i > 0; i--, start = addDays(all[i].start, -by)) {
+    out[monthId(all[i].y, all[i].m)] = start
+    const long = dayNumber(start) - dayNumber(all[i - 1].start); if (long === 29 || long === 30) break
+  }
+  return cleanMoon(out)
+}
+
 /** Only real corrections: the right form, close to the expected day, and not more than a few. */
 export function cleanMoon(x: unknown): Moon {
   if (!x || typeof x !== 'object') return {}
-  const plain = new Map(months({}).map((v) => [monthId(v.y, v.m), v.start]))
-  return Object.fromEntries(Object.entries(x).filter(([id, day]) => { const near = plain.get(id); return !!near && typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day) && Math.abs(dayNumber(day) - dayNumber(near)) <= 3 }).slice(-6)) as Moon
+  const near = new Map(expected().map((v) => [v.id, v.n]))
+  return Object.fromEntries(Object.entries(x).filter(([id, day]) => typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day) && Math.abs(dayNumber(day) - (near.get(id) ?? NaN)) <= 3).slice(-6)) as Moon
 }
 
 export type FastId = 'monday' | 'thursday' | 'white' | 'arafah' | 'ashura' | 'ashura9'

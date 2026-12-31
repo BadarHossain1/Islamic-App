@@ -46,6 +46,34 @@ def quote(line):
     q = t[i:j + len(b)].strip(' "\'')
     return dict(text=finish(q).strip('"') if q.count('"') % 2 else finish(q), ref=f'Sahih al-Bukhari {n}', url=f'https://sunnah.com/bukhari:{n}')
 NAMES = {**SURAH, 17: 'Al-Isra', 48: 'Al-Fath', 93: 'Ad-Duha', 96: "Al-'Alaq", 32: 'As-Sajdah', 36: 'Ya-Sin', 55: 'Ar-Rahman', 56: "Al-Waqi'ah", 67: 'Al-Mulk', 87: "Al-A'la", 94: 'Ash-Sharh', 97: 'Al-Qadr', 103: "Al-'Asr", 108: 'Al-Kawthar', 109: 'Al-Kafirun', 110: 'An-Nasr'}
+BOOKS = {'tirmidhi': ('Jami` at-Tirmidhi', 'tirmidhi'), 'abudawud': ('Sunan Abi Dawud', 'abudawud')}
+# id | book number | who said it | first words ... last words. Muslim uses the place in the file, like in pick_hadith.
+PROOFS = '''monday | tirmidhi 747 | Abu Hurairah | Deeds are presented ... while I am fasting
+white | tirmidhi 761 | Abu Dharr | O Abu Dharr! ... and fifteenth
+arafah | muslim 2746 | Abu Qatada | I seek from Allah that fasting on the day of 'Arafa ... the coming years
+ashura | muslim 2746 | Abu Qatada | I seek from Allah that fasting on the day of Ashura ... the preceding year
+ashura9 | muslim 2667 | Abdullah ibn Abbas | If I live till the next ... on the 9th
+shawwal | muslim 2758 | Abu Ayyub al-Ansari | He who observed the fast of Ramadan ... as if he fasted perpetually
+eid | muslim 2672 | | Abu Huraira (Allah be pleased with him) reported ... 'Id-ul-Fitr
+tashriq | muslim 2677 | Nubaisha al-Hudhali | The days of Tashriq ... eating and drinking
+ramadan | bukhari 38 | Abu Huraira | Whoever observes fasts ... will be forgiven
+sehri | bukhari 1923 | Anas bin Malik | Take Suhur ... a blessing in it
+iftar | bukhari 1957 | Sahl bin Sa`d | The people will remain ... breaking of the fast
+taraweeh | bukhari 37 | Abu Huraira | Whoever establishes prayers ... will be forgiven
+ten | bukhari 2024 | | With the start of the last ten days ... awake for the prayers
+qadr | bukhari 2017 | `Aisha | Search for the Night of Qadr ... days of Ramadan
+missed | bukhari 597 | Anas | If anyone forgets a prayer ... except to pray the same
+made-up | bukhari 1950 | | Sometimes I missed some days ... month of Sha'ban
+zakat | abudawud 1573 | Ali ibn Abi Talib | When you possess two hundred dirhams ... half a dinar is payable'''
+def proofs():
+    more = {b: {h['hadithnumber']: squash(h['text']) for h in load(f'h-eng-{b}.json')['hadiths']} for b in BOOKS}; out = {}
+    for line in PROOFS.splitlines():
+        id, src, who, cut = [x.strip() for x in line.split('|')]; book, n = src.split(); n = int(n); a, b = cut.split(' ... ')
+        t, num = (BUK[n], n) if book == 'bukhari' else (MUS[n][1], MUS[n][0]) if book == 'muslim' else (more[book][n], n)
+        i = t.find(a); assert i >= 0, f'{id}: start not found'; j = t.find(b, i); assert j >= 0, f'{id}: end not found'
+        name, slug = {'bukhari': ('Sahih al-Bukhari', 'bukhari'), 'muslim': ('Sahih Muslim', 'muslim'), **BOOKS}[book]
+        out[id] = dict(who=who, text=finish(t[i:j + len(b)]), ref=f'{name} {num}', url=f'https://sunnah.com/{slug}:{num}')
+    return out
 def stories():
     out = []
     for block in (AUTH / 'stories.txt').read_text(encoding='utf-8').split('@ ')[1:]:
@@ -107,7 +135,7 @@ def districts():
     rows = [x for x in load('districts.json') if x.get('type') == 'table'][0]['data']
     return sorted([dict(id=int(r['id']), name=r['name'], bn=r['bn_name'], lat=round(float(r['lat']), 4), lon=round(float(r['lon']), 4)) for r in rows], key=lambda r: r['name'])
 if __name__ == '__main__':
-    H, S, N, L, U, D, T = hadith(), stories(), names(), lessons(), surahs(), dhikr(), districts()
-    for n, d in dict(hadith=H, stories=S, names=N, lessons=L, surahs=U, dhikr=D, districts=T).items(): save(n + '.json', d)
+    H, S, N, L, U, D, T, F = hadith(), stories(), names(), lessons(), surahs(), dhikr(), districts(), proofs()
+    for n, d in dict(hadith=H, stories=S, names=N, lessons=L, surahs=U, dhikr=D, districts=T, proofs=F).items(): save(n + '.json', d)
     assert all(x['ref'] for x in H + D) and all(s['quote']['ref'] for s in S)
-    print(len(H), 'hadith,', len(S), 'stories,', len(N), 'names,', len(L), 'dua lessons,', len(U), 'surahs,', len(D), 'dhikr,', len(T), 'districts')
+    print(len(H), 'hadith,', len(S), 'stories,', len(N), 'names,', len(L), 'dua lessons,', len(U), 'surahs,', len(D), 'dhikr,', len(T), 'districts,', len(F), 'proofs')
