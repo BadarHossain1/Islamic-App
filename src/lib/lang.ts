@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { MONTH_NAME, hijri, type Moon } from '../../shared/hijri'
 import { PRAYER_BN, PRAYER_NAME, type PrayerId } from '../../shared/prayer'
 import * as time from '../../shared/time'
 import { getState, set, useStore } from './store'
@@ -40,6 +41,12 @@ export const clock = (ms: number) => whole(time.clock(ms, now))
 export const hm = (ms: number) => time.hm(ms, now)
 /** "Friday 8 January" */
 export const longDate = (key: string) => `${time.weekday(key, now)}${now === 'bn' ? ',' : ''} ${whole(time.dayMonth(key, now))}`
+/** The name of an Islamic month, 1 to 12 */
+export const month = (m: number) => MONTH_NAME[now][m - 1]
+/** "1 Ramadan 1448", or without the year */
+export const islamicDate = (key: string, moon: Moon, short = false) => { const h = hijri(key, moon); return whole(`${num(h.d)} ${month(h.m)}${short ? '' : ` ${num(h.y)}`}`) }
+/** "Tk 1,05,000", grouped the way people write it in Bangladesh */
+export const taka = (n: number) => whole(t('Tk {n}', { n: num(Math.round(n).toLocaleString('en-IN')) }))
 export const weekday = (key: string) => time.weekday(key, now)
 /** "1 h 12 min", "8 min" */
 export function span(ms: number) {

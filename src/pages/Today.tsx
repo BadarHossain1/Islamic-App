@@ -1,17 +1,22 @@
 import { Suspense, useState } from 'react'
 import { Link } from 'wouter'
 import { PRAYERS, dayTimes, prayerNow, waqts, type PrayerId } from '../../shared/prayer'
-import { MIN, addDays, pickDaily } from '../../shared/time'
+import { fastsFor } from '../../shared/hijri'
+import { MIN, addDays, dhaka, pickDaily } from '../../shared/time'
 import { playDua, playVoice } from '../lib/audio'
 import { useNow } from '../lib/clock'
 import { useData } from '../lib/data'
-import { clock, hm, longDate, prayer, span, t } from '../lib/lang'
+import { clock, hm, islamicDate, longDate, prayer, span, t } from '../lib/lang'
 import { bestNow, isDone, tasks } from '../lib/plan'
 import { isApple, isInstalled, tellDone } from '../lib/push'
-import { appDay, dayLog, set, streak, toggleDone, togglePrayer, usePlace, useStore } from '../lib/store'
+import { OWED } from '../lib/state'
+import { daysUntil, fastingNow, ramadanMonth } from '../lib/ramadan'
+import { appDay, dayLog, islamicDay, set, streak, toggleDone, togglePrayer, usePlace, useStore } from '../lib/store'
 import { DistrictPicker, nameOf } from '../ui/DistrictPicker'
+import { Countdown, IftarDua } from '../ui/Fasting'
 import { Icon } from '../ui/Icon'
 import { Languages } from '../ui/Languages'
+import { MoonAsk } from '../ui/Moon'
 import { Sky, skyName } from '../ui/Sky'
 import { Arabic, Check, Latin, PlayButton, Sheet, Source, quoted } from '../ui/bits'
 
@@ -54,10 +59,10 @@ function Header({ now }: { now: number }) {
 }
 function Plan({ now }: { now: number }) {
   const place = usePlace(), info = prayerNow(now, place), key = appDay(now, place), log = useStore((s) => dayLog(s, key)), days = useStore((s) => streak(s, key))
-  const list = tasks(key), best = bestNow(now, info, key, log), n = list.filter((x) => isDone(x, log)).length
+  const moon = useStore((s) => s.moon), list = tasks(key, moon), best = bestNow(now, info, key, log, moon), n = list.filter((x) => isDone(x, log)).length
   return (
     <section className="block" aria-labelledby="plan">
-      <div className="row-head"><h2 id="plan">{longDate(key)}</h2><p>{t('{n} of {all} done', { n, all: list.length })}</p></div>
+      <div className="row-head"><div><h2 id="plan">{longDate(key)}</h2><Link href="/fasts" className="islamic"><Icon name="moon" size={18} />{islamicDate(islamicDay(now, place), moon)}</Link></div><p>{t('{n} of {all} done', { n, all: list.length })}</p></div>
       {best && <Link href={best.to} className="best"><span><small>{t('Good to do now')}</small><b>{t(best.name)}</b></span><Icon name="next" /></Link>}
       <ul className="tasks">
         {list.map((x) => { const on = isDone(x, log), name = t(x.name); return <li key={x.id} data-on={on || undefined}><Check on={on} label={t('{name} done', { name })} onClick={() => toggleDone(x.id, key)} disabled={x.id === 'tasbeeh' && log.tasbih >= 100} /><Link href={x.to}><span><b>{name}</b><small>{x.id === 'tasbeeh' && log.tasbih > 0 ? t('{n} counted today', { n: log.tasbih }) : t(x.hint)}</small></span><Icon name="right" size={20} /></Link></li> })}
@@ -106,6 +111,18 @@ function Daily({ dayKey }: { dayKey: string }) {
     </>
   )
 }
+/** Things that are not needed every day. */
+function More({ now }: { now: number }) {
+  const place = usePlace(), moon = useStore((s) => s.moon), owed = useStore((s) => OWED.reduce((n, id) => n + (s.owed[id]?.left ?? 0), 0)), today = dhaka(now).key, r = ramadanMonth(islamicDay(now, place), moon), f = fastingNow(now, place, moon), left = daysUntil(today, r.start)
+  let fast = today; for (let i = 0; i < 60 && !fastsFor(fast, moon).fasts.length; i++) fast = addDays(fast, 1)
+  const rows = [
+    ['/ramadan', t('Ramadan'), f ? t('Day {n}', { n: f.d }) : r.when === 'before' ? (left === 1 ? t('1 day to go') : t('{n} days to go', { n: left })) : t('See your days')],
+    ['/fasts', t('Islamic date and fasts'), t('Next sunnah fast: {date}', { date: fast === today ? t('Today') : fast === addDays(today, 1) ? t('Tomorrow') : longDate(fast) })],
+    ['/missed', t('Missed prayers and fasts'), owed ? t('{n} left to make up', { n: owed }) : t('Keep count and make them up')],
+    ['/zakat', t('Zakat'), t('Work out what you owe')],
+  ]
+  return <section className="block" aria-labelledby="more"><h2 id="more">{t('More')}</h2><ul className="rows">{rows.map(([to, name, hint]) => <li key={to}><Link href={to}><span><b>{name}</b><small>{hint}</small></span><Icon name="right" size={20} /></Link></li>)}</ul></section>
+}
 /** One tip at a time: first the language, then the home screen. */
 function Tip() {
   const off = useStore((s) => s.tipOff), chosen = useStore((s) => s.lang)
@@ -116,6 +133,6 @@ function Tip() {
   )
 }
 export default function Today() {
-  const now = useNow(), place = usePlace(), key = appDay(now, place)
-  return <><Header now={now} /><div className="fringe" data-sky={skyName(prayerNow(now, place), now)} /><Tip /><Plan now={now} /><Suspense fallback={<div className="wait" />}><Daily dayKey={key} /></Suspense></>
+  const now = useNow(), place = usePlace(), key = appDay(now, place), moon = useStore((s) => s.moon), f = fastingNow(now, place, moon), day = dayTimes(dhaka(now).key, place), fasting = fastsFor(day.key, moon).ramadan
+  return <><Header now={now} /><div className="fringe" data-sky={skyName(prayerNow(now, place), now)} /><Tip /><MoonAsk now={now} />{f && <Countdown f={f} now={now} place={place} link />}{fasting && <IftarDua now={now} maghrib={day.maghrib} />}<Plan now={now} /><More now={now} /><Suspense fallback={<div className="wait" />}><Daily dayKey={key} /></Suspense></>
 }

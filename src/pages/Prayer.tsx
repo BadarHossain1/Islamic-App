@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import { DEFAULT_ALERTS, type AlertPrefs } from '../../shared/alerts'
+import { DEFAULT_ALERTS } from '../../shared/alerts'
 import { PRAYERS, dayTimes, prayerNow } from '../../shared/prayer'
 import { addDays, dhaka } from '../../shared/time'
 import { useNow } from '../lib/clock'
 import { clock, k, longDate, prayer, span, t, weekday } from '../lib/lang'
-import { saveSoon, sendTest, turnOff, turnOn, useAlertStatus } from '../lib/push'
-import { set, usePlace, useStore } from '../lib/store'
+import { sendTest, turnOff, turnOn, useAlertStatus } from '../lib/push'
+import { usePlace, useStore } from '../lib/store'
+import { FastAlert, RamadanAlerts, changeAlerts } from '../ui/AlertChoices'
 import { DistrictPicker, nameOf } from '../ui/DistrictPicker'
 import { Icon } from '../ui/Icon'
 import { Head, Switch, say } from '../ui/bits'
 
-const LEFT = [0, 10, 15, 20, 30, 45], failed = () => say(t('Saved on this phone, but the alert server could not be reached. Open the app again when you are online.'))
-const change = (c: Partial<AlertPrefs>) => { set((s) => ({ alerts: { ...s.alerts, ...c } })); saveSoon(failed) }
+const LEFT = [0, 10, 15, 20, 30, 45], change = changeAlerts
 const TIMED = [['learn', k('Something new to learn'), k('Every day')], ['surah', k('Surah Al-Mulk'), k('Every night')], ['sleep', k('Duas before sleep'), k('Every night')], ['kahf', k('Surah Al-Kahf'), k('Every Friday')]] as const
 
 function Alerts() {
@@ -36,7 +36,9 @@ function Alerts() {
       <fieldset><legend>{t('Daily reminders')}</legend>
         <Switch label={t('Morning duas')} hint={t('30 minutes after Fajr starts')} on={a.morning} onChange={(v) => change({ morning: v })} /><Switch label={t('Evening duas')} hint={t('30 minutes after Asr starts')} on={a.evening} onChange={(v) => change({ evening: v })} />
         {TIMED.map(([id, name, when]) => { const x = a[id] ?? DEFAULT_ALERTS[id]; return <div key={id} className="timed"><Switch label={t(name)} hint={t(when)} on={x.on} onChange={(on) => change({ [id]: { ...x, on } })} /><input type="time" aria-label={t('Time for {name}', { name: t(name) })} value={x.time} disabled={!x.on} onChange={(e) => e.target.value && change({ [id]: { ...x, time: e.target.value } })} /></div> })}
+        <FastAlert />
       </fieldset>
+      <RamadanAlerts />
       </>}
       <p className="hint">{t('Alerts need the internet, and a phone on battery saver can delay them. Please use them as a help, and still keep an eye on the time.')}</p>
     </section>

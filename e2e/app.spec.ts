@@ -86,13 +86,68 @@ test('alerts: turns on, sends the choices, shows an alert', async ({ page, conte
   await page.addInitScript(() => { const s = { endpoint: 'https://fcm.googleapis.com/x', options: {}, unsubscribe: async () => true, toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/x', keys: { p256dh: 'a', auth: 'b' } }) }; let on = false; PushManager.prototype.subscribe = async () => { on = true; return s as any }; PushManager.prototype.getSubscription = async () => (on ? (s as any) : null) })
   await page.goto('/prayer'); await ready(page); await page.getByRole('button', { name: 'Turn on alerts' }).tap(); await expect(page.getByRole('button', { name: 'Send a test alert' })).toBeVisible()
   expect(sent[0][0]).toBe('POST'); expect(sent[0][1].district).toBe(47); expect(sent[0][1].prefs.left).toBe(20)
-  await page.getByRole('button', { name: '30 min' }).tap(); await expect.poll(() => sent.length).toBe(2); expect(sent[1][1].prefs.left).toBe(30)
+  await page.getByRole('group', { name: 'Minutes before the end' }).getByRole('button', { name: '30 min' }).tap(); await expect.poll(() => sent.length).toBe(2); expect(sent[1][1].prefs.left).toBe(30)
   const cdp = await context.newCDPSession(page); let id = ''; cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => { id = e.registrations[0]?.registrationId ?? id }); await cdp.send('ServiceWorker.enable'); await expect.poll(() => id).not.toBe('')
   await cdp.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: id, data: JSON.stringify({ title: 'Asr time has started', body: 'Until 5:28 pm.', url: '/prayer', tag: 'asr-start' }) })
   await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => [n.title, n.data.url]))).toEqual([['Asr time has started', '/prayer']])
 })
 
-const PAGES = ['/', '/tasbeeh', '/duas', '/duas/evening', '/surahs', '/surahs/93', '/learn', '/learn/dua/guide-knowledge', '/learn/names', '/learn/stories', '/learn/stories/uhudwounds', '/learn/hadith', '/prayer', '/settings', '/nothing']
+test('Ramadan: counts down, marks days, and adds a missed fast only when asked', async ({ page }) => {
+  await page.clock.setFixedTime(at('14:00', '2027-02-13')); await seed(page, { lang: 'en', district: 47 }); await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Ramadan' })).toContainText('Ramadan, day 5 of 30'); await expect(page.getByRole('checkbox', { name: 'Taraweeh done' })).toBeVisible()
+  await page.getByRole('link', { name: 'My Ramadan' }).tap(); await page.getByRole('button', { name: /^Day 5,/ }).tap(); await page.getByRole('button', { name: 'Fasted', exact: true }).tap(); await expect(page.getByRole('button', { name: /^Day 5,.*, fasted$/ })).toBeVisible()
+  await page.getByRole('button', { name: /^Day 4,/ }).tap(); await page.getByRole('button', { name: 'Not fasting' }).tap(); expect((await saved(page)).owed).toEqual({})
+  await page.getByRole('switch', { name: /Add it to the fasts/ }).check({ force: true }); await page.getByRole('button', { name: 'Close' }).tap(); await page.getByRole('button', { name: /^Day 6,/ }).tap(); await expect(page.getByText('You can mark this day when it comes.')).toBeVisible()
+  const s = await saved(page); expect(s.fasts).toEqual({ '2027-02-13': 'yes', '2027-02-12': 'owed' }); expect(s.owed.fasts.left).toBe(1)
+})
+test('Ramadan: the iftar dua comes near iftar, and all of it is gone on Eid', async ({ page }) => {
+  await seed(page, { lang: 'en', district: 47 }); await page.clock.setFixedTime(at('17:40', '2027-02-13')); await page.goto('/'); await expect(page.getByRole('heading', { name: 'When you have broken your fast' })).toBeVisible()
+  await page.clock.setFixedTime(at('10:00', '2027-03-11')); await page.reload(); await expect(page.getByRole('link', { name: '1 Shawwal 1448' })).toBeVisible(); await expect(page.getByRole('region', { name: 'Ramadan' })).toHaveCount(0); await expect(page.getByRole('checkbox', { name: 'Taraweeh done' })).toHaveCount(0)
+  await page.getByRole('link', { name: '1 Shawwal 1448' }).tap(); await expect(page.getByText('Fasting is not allowed today.')).toBeVisible()
+})
+test('moon: the answer on the 29th starts Ramadan a day earlier, and can be undone', async ({ page }) => {
+  await seed(page, { lang: 'en', district: 47 }); await page.clock.setFixedTime(at('17:00', '2027-02-07')); await page.goto('/'); await page.locator('#more').waitFor(); await expect(page.getByRole('button', { name: 'Yes, it was seen' })).toHaveCount(0)
+  await page.clock.setFixedTime(at('19:30', '2027-02-07')); await page.reload(); await page.getByRole('button', { name: 'Yes, it was seen' }).tap(); await expect(page.getByText('Ramadan, day 1 of')).toBeVisible(); await expect(page.getByText('Was the new moon seen?')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).tap(); await expect(page.getByText('Was the new moon seen?')).toBeVisible(); expect((await saved(page)).moon).toEqual({})
+})
+test('fasts: the date can be moved by one day', async ({ page }) => {
+  await seed(page, { lang: 'en', district: 47 }); await page.clock.setFixedTime(at('10:00')); await page.goto('/fasts'); await expect(page.locator('.date-text')).toHaveText(/^29\sRajab\s1448$/)
+  await page.getByText('Is the date different').tap(); await page.getByRole('button', { name: 'One day back' }).tap(); await expect(page.locator('.date-text')).toHaveText(/^28\sRajab\s1448$/); await page.reload(); await expect(page.locator('.date-text')).toHaveText(/^28\sRajab\s1448$/)
+})
+test('missed prayers: type a number, make one up, undo', async ({ page }) => {
+  await seed(page, { lang: 'en' }); await page.goto('/missed'); const box = page.getByLabel('Fajr: how many are left'); await box.fill('১২'); await box.press('Enter'); await expect(box).toHaveValue('12')
+  await page.getByRole('button', { name: 'Fajr: I made one up' }).tap(); await expect(box).toHaveValue('11'); await page.reload(); await expect(box).toHaveValue('11'); expect((await saved(page)).owed).toEqual({ fajr: { left: 11, made: 1 } })
+  await page.getByRole('button', { name: 'Fajr: I made one up' }).tap(); await page.getByRole('button', { name: 'Undo' }).tap(); await expect(box).toHaveValue('11'); await expect(page.getByRole('button', { name: 'Asr: I made one up' })).toBeDisabled()
+})
+test('my duas: a heart keeps a dua, and takes it out again', async ({ page }) => {
+  await seed(page, { lang: 'en' }); await page.goto('/duas/mine'); await expect(page.getByText('Nothing here yet.')).toBeVisible(); await page.goto('/duas/fasting'); const heart = page.getByRole('button', { name: 'Breaking your fast in My duas' })
+  await heart.tap(); await expect(heart).toHaveAttribute('aria-pressed', 'true'); await page.goto('/duas'); await page.getByRole('link', { name: /My duas/ }).tap(); await expect(page.locator('.dua')).toHaveCount(1); await heart.tap(); await expect(page.locator('.dua')).toHaveCount(0)
+})
+test('quiz: the same questions after a reload, a score at the end, and a wrong dua comes back', async ({ page }) => {
+  await seed(page, { lang: 'en', since: '2026-12-01' }); await page.clock.setFixedTime(at('10:00')); await page.goto('/learn/quiz'); let duas: string[] = []
+  for (let i = 0; i < 7; i++) {
+    await expect(page.getByText(`Question ${i + 1} of 7`)).toBeVisible(); const options = page.locator('.quiz li button'), first = await options.allInnerTexts(); await options.first().tap(); await expect(page.locator('[data-right]')).toHaveCount(1)
+    const s = await saved(page), a = s.quiz.asks[i]; if (a.kind === 'dua' && s.quiz.picks[i] !== a.id) duas.push(a.id); expect(first).toHaveLength(3)
+    if (i === 2) { await page.reload(); expect((await saved(page)).quiz.asks).toEqual(s.quiz.asks) } else await page.getByRole('button', { name: /Next question|See how I did/ }).tap()
+  }
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible(); const s = await saved(page), right = s.quiz.asks.filter((a: any, i: number) => s.quiz.picks[i] === a.id).length
+  await expect(page.locator('.quiz-score b')).toHaveText(String(right)); expect(s.days['2027-01-08'].done).toContain('quiz'); expect(Object.keys(s.lessons).sort()).toEqual(duas.sort()); for (const d of duas) expect(s.lessons[d].due).toBe('2027-01-09')
+})
+test('zakat: works out the amount, asks for a price, keeps the date', async ({ page }) => {
+  await seed(page, { lang: 'en' }); await page.clock.setFixedTime(at('10:00')); await page.goto('/zakat'); const sum = page.locator('.zakat-sum'); await page.getByLabel('Money, in taka').fill('1,05,000'); await expect(sum).toContainText('price of 1 bhori of silver first')
+  await page.getByLabel('Price of 1 bhori of silver today').fill('2000'); await expect(page.locator('.zakat-due')).toHaveText(/^Tk\s2,625$/); await page.getByLabel('Money, in taka').fill('104999'); await expect(sum).toContainText('no zakat is due now')
+  await page.locator('.date-pick select').first().selectOption('1'); await page.locator('.date-pick select').last().selectOption({ label: 'Ramadan' }); await expect(page.getByText(/Next time: Tuesday 9\sFebruary, in 32 days/)).toBeVisible()
+})
+test('move: a saved file brings everything back on a new phone, a wrong file changes nothing', async ({ page, browser }) => {
+  await seed(page, { lang: 'en', district: 47, favs: ['fast-open'], names: [1, 2], owed: { fajr: { left: 9, made: 0 } } }); await page.goto('/settings')
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save my data' }).tap()]); expect(file.suggestedFilename()).toMatch(/^noor-\d{4}-\d\d-\d\d\.json$/); const path = await file.path()
+  const other = await browser.newContext({ baseURL: 'http://localhost:4173', hasTouch: true }), p = await other.newPage(); await seed(p, { lang: 'en', names: [5] }); await p.goto('/settings'); const input = p.locator('input[type=file]')
+  await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') }); await expect(p.getByRole('alert')).toContainText('Nothing was changed'); expect((await saved(p)).names).toEqual([5])
+  await input.setInputFiles(path); await expect(p.locator('.inside')).toContainText('Left to make up9'); expect((await saved(p)).names).toEqual([5]); await p.getByRole('button', { name: 'Replace' }).tap(); await expect(p.getByText('Your data is back.')).toBeVisible()
+  expect(await saved(p)).toMatchObject({ names: [1, 2], district: 47, favs: ['fast-open'], owed: { fajr: { left: 9 } } }); await p.getByRole('button', { name: 'Undo' }).tap(); expect((await saved(p)).names).toEqual([5]); await other.close()
+})
+
+const PAGES = ['/', '/tasbeeh', '/duas', '/duas/evening', '/surahs', '/surahs/93', '/learn', '/learn/dua/guide-knowledge', '/learn/names', '/learn/stories', '/learn/stories/uhudwounds', '/learn/hadith', '/prayer', '/settings', '/nothing', '/ramadan', '/fasts', '/missed', '/zakat', '/learn/quiz', '/duas/mine']
 // These only look at the page, so they skip the offline worker and run faster
 test.describe('look', () => {
 test.use({ serviceWorkers: 'block' })
@@ -102,6 +157,15 @@ for (const path of PAGES) for (const [theme, lang] of [['light', 'en'], ['dark',
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push('wider than the screen')
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
   for (const v of r.violations) bad.push(`${v.id} (${v.nodes.length}) ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`)
+  expect(bad).toEqual([])
+})
+for (const [theme, lang] of [['light', 'en'], ['dark', 'bn']]) test(`Ramadan, the moon question, Eid and an open day are easy to read, ${theme}, ${lang}`, async ({ page }) => {
+  await seed(page, { theme, lang, district: 47, fasts: { '2027-02-09': 'yes', '2027-02-10': 'owed' } }); await page.setViewportSize({ width: 320, height: 640 }); const bad: string[] = []
+  for (const [path, time, day, tap] of [['/', '17:40', '2027-02-13'], ['/', '19:30', '2027-02-07'], ['/ramadan', '20:00', '2027-03-03'], ['/fasts', '10:00', '2027-03-11'], ['/ramadan', '14:00', '2027-02-13', '.days30 li:nth-child(2) button']]) {
+    await page.clock.setFixedTime(at(time!, day)); await page.goto(path!); await page.locator('h1').first().waitFor(); if (tap) await page.locator(tap).tap(); await page.waitForTimeout(350)
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(`${path} ${day}: wider than the screen`)
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze(); for (const v of r.violations) bad.push(`${path} ${day} ${v.id} ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ''}`)
+  }
   expect(bad).toEqual([])
 })
 for (const [time, sky] of [['05:40', 'fajr'], ['09:00', 'morning'], ['13:00', 'dhuhr'], ['16:30', 'asr'], ['17:45', 'maghrib'], ['21:00', 'isha']]) test(`the ${sky} sky has readable text`, async ({ page }) => {

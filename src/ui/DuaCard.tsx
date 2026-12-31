@@ -3,9 +3,9 @@ import { Link } from 'wouter'
 import { playDua } from '../lib/audio'
 import type { Dua } from '../lib/data'
 import { num, t } from '../lib/lang'
-import { dayLog, editDay, today, useStore } from '../lib/store'
+import { dayLog, editDay, getState, today, toggleFav, set, useStore } from '../lib/store'
 import { Icon } from './Icon'
-import { Arabic, Latin, PlayButton, Source } from './bits'
+import { Arabic, Latin, PlayButton, Source, say } from './bits'
 
 /** "Sahih al-Bukhari 6306" opens on sunnah.com, a Quran verse opens on quran.com. Other books have no link. */
 const BOOKS: [RegExp, string][] = [[/^Sahih al-Bukhari (\d+)/, 'bukhari:'], [/^Sahih Muslim (\d+)/, 'muslim:'], [/^Sunan Abi Dawud (\d+)/, 'abudawud:'], [/^Jami` at-Tirmidhi (\d+)/, 'tirmidhi:'], [/^Sunan an-Nasa'i (\d+)/, 'nasai:'], [/^Sunan Ibn Majah (\d+)/, 'ibnmajah:']]
@@ -18,9 +18,10 @@ export const Refs = ({ text }: { text: string }) => <>{text.split('; ').map((r) 
 export const DuaCard = memo(function DuaCard({ dua, lesson }: { dua: Dua; lesson: boolean }) {
   const said = useStore((s) => dayLog(s, today()).reps[dua.id] ?? 0), full = said >= dua.times
   const tap = () => { editDay(today(), (d) => ({ reps: { ...d.reps, [dua.id]: full ? 0 : said + 1 } })); navigator.vibrate?.(said + 1 >= dua.times ? 40 : 10) }
+  const fav = useStore((s) => s.favs.includes(dua.id)), love = () => { const old = getState().favs; toggleFav(dua.id); say(fav ? t('Taken out of My duas') : t('Added to My duas'), () => set({ favs: old })) }
   return (
     <article className="dua" id={dua.id} data-full={full || undefined}>
-      <div className="dua-head"><h2>{dua.title}</h2><PlayButton id={dua.id} label={dua.title} start={() => playDua(dua)} /></div>
+      <div className="dua-head"><h2>{dua.title}</h2><div className="dua-tools"><button type="button" className="round plain heart" aria-pressed={fav} aria-label={t('{name} in My duas', { name: dua.title })} onClick={love}><Icon name="heart" size={22} /></button><PlayButton id={dua.id} label={dua.title} start={() => playDua(dua)} /></div></div>
       {dua.note && <p className="hint">{dua.note}</p>}
       <Arabic>{dua.ar}</Arabic><Latin>{dua.la}</Latin><p>{dua.en}</p>
       {dua.why && <p className="why">{dua.why}</p>}

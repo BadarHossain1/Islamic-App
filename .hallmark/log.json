@@ -3,6 +3,13 @@
     "date": "2026-12-31",
     "macrostructure": "app shell, sky-led (custom)",
     "theme": "custom",
+    "enrichment": "none",
+    "brief": "New screens in the locked system: Ramadan, fasts, missed prayers, quiz, zakat"
+  },
+  {
+    "date": "2026-12-31",
+    "macrostructure": "app shell, sky-led (custom)",
+    "theme": "custom",
     "theme_axes": "light / geometric-kufi / blue + warm sun",
     "vibe": "tilework, moving sky, amber glass beads",
     "enrichment": "hand-drawn SVG sky and beads",

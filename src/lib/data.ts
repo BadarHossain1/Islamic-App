@@ -8,6 +8,7 @@ export interface Name { n: number; ar: string; la: string; en: string; live: str
 export interface Lesson { dua: string; hint: string; chunks: { ar: string; la: string; en: string }[] }
 export interface SurahInfo { n: number; name: string; verses: number; when: 'night' | 'friday' | 'daily' | 'any'; title: string; why: string; ref: string }
 export interface Verse { ar: string; la: string; en: string }
+export interface Hadeeth { who: string; text: string; ref: string; url: string }
 export interface District { id: number; name: string; bn: string; lat: number; lon: number }
 
 // Each file loads once, only when a page needs it.
@@ -20,6 +21,7 @@ export const files = {
   names: once<Name[]>(() => import('../data/names.json')),
   lessons: once<Lesson[]>(() => import('../data/lessons.json')),
   surahs: once<SurahInfo[]>(() => import('../data/surahs.json')),
+  proofs: once<Record<string, Hadeeth>>(() => import('../data/proofs.json')),
   voice: once<Record<string, string>>(() => import('../data/audio.json')),
 }
 const verseFiles = import.meta.glob<{ default: Verse[] }>('../data/surah/*.json')
