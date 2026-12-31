@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { playDhikr } from '../lib/audio'
 import { useData } from '../lib/data'
+import { num, t } from '../lib/lang'
 import { countBead, dayLog, getState, set, today, useStore } from '../lib/store'
 import { Icon } from '../ui/Icon'
 import { Arabic, Latin, PlayButton, Sheet, Source, say } from '../ui/bits'
@@ -65,26 +66,26 @@ export default function Tasbeeh() {
   const reset = () => {
     const old = getState().beads[d.id]; if (!old) return
     set((s) => ({ beads: { ...s.beads, [d.id]: { ...old, count: 0, rounds: 0 } } })); setEnded(false)
-    say(`${d.la} is back to 0`, () => set((s) => ({ beads: { ...s.beads, [d.id]: old } })))
+    say(t('{name} is back to 0', { name: d.la }), () => set((s) => ({ beads: { ...s.beads, [d.id]: old } })))
   }
   return (
     <div className="night">
-      <h1 className="sr">Tasbeeh</h1>
+      <h1 className="sr">{t('Tasbeeh')}</h1>
       <div className="night-top">
-        <button type="button" className="chip-night" onClick={() => setOpen(true)}><Icon name="swap" size={18} />Change dhikr</button>
+        <button type="button" className="chip-night" onClick={() => setOpen(true)}><Icon name="swap" size={18} />{t('Change dhikr')}</button>
         <PlayButton id={`dhikr-${d.id}`} label={d.la} start={() => playDhikr(d)} />
       </div>
       <div className="dhikr" key={d.id} data-long={d.ar.length > 60 || undefined}><Arabic big>{d.ar}</Arabic><Latin>{d.la}</Latin><p>{d.en}</p></div>
-      <button type="button" className="count" onPointerDown={(e) => { if (e.button === 0) tap() }} onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap() } }} onClick={(e) => { if (e.detail === 0) tap() }} aria-label={`Count one ${d.la}. ${count} of ${d.target}, round ${rounds + 1}`}>
+      <button type="button" className="count" onPointerDown={(e) => { if (e.button === 0) tap() }} onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap() } }} onClick={(e) => { if (e.detail === 0) tap() }} aria-label={t('Count one {name}. {n} of {all}, round {round}', { name: d.la, n: count, all: d.target, round: rounds + 1 })}>
         <Beads key={d.id} total={total} target={d.target} />
-        <span className="number"><b>{ended ? d.target : count}</b><span>of {d.target}</span><span className="round-no">{ended ? `Round ${rounds} finished` : `Round ${rounds + 1}`}</span></span>
+        <span className="number"><b>{num(ended ? d.target : count)}</b><span>{t('of {n}', { n: d.target })}</span><span className="round-no">{ended ? t('Round {n} finished', { n: rounds }) : t('Round {n}', { n: rounds + 1 })}</span></span>
       </button>
       <div className="night-foot">
-        {next ? <button type="button" className="btn btn-sun" onClick={() => choose(next.id)}>Next: {next.la}<Icon name="next" size={20} /></button> : <p>{total === 0 ? 'Tap the beads to count' : `${todayCount} counted today`}</p>}
-        <button type="button" className="chip-night" onClick={reset} disabled={!count && !rounds}><Icon name="undo" size={18} />Reset</button>
+        {next ? <button type="button" className="btn btn-sun" onClick={() => choose(next.id)}>{t('Next: {name}', { name: next.la })}<Icon name="next" size={20} /></button> : <p>{total === 0 ? t('Tap the beads to count') : t('{n} counted today', { n: todayCount })}</p>}
+        <button type="button" className="chip-night" onClick={reset} disabled={!count && !rounds}><Icon name="undo" size={18} />{t('Reset')}</button>
       </div>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Choose a dhikr">
-        <ul className="dhikr-list">{list.map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === d.id} onClick={() => choose(x.id)}><span className="dl-top"><b>{x.la}</b><small>{x.target} times</small></span><Arabic as="span">{x.ar}</Arabic><small>{x.why}</small></button><Source text={x.ref} /></li>)}</ul>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Choose a dhikr')}>
+        <ul className="dhikr-list">{list.map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === d.id} onClick={() => choose(x.id)}><span className="dl-top"><b>{x.la}</b><small>{t('{n} times', { n: x.target })}</small></span><Arabic as="span">{x.ar}</Arabic><small>{x.why}</small></button><Source text={x.ref} /></li>)}</ul>
       </Sheet>
     </div>
   )

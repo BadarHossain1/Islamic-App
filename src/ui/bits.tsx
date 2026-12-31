@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import { toggle, usePlayer } from '../lib/audio'
+import { k, t } from '../lib/lang'
 import { useStore } from '../lib/store'
 import { Icon } from './Icon'
 
@@ -19,8 +20,8 @@ export const Head = ({ title, back, to, children }: { title: string; back?: stri
 export function PlayButton({ id, start, label, text }: { id: string; start: () => void; label: string; text?: string }) {
   const state = usePlayer((p) => (p.track?.id === id ? p.status : 'idle')), live = state === 'playing' || state === 'loading'
   return (
-    <button type="button" className={text ? 'btn btn-soft' : 'round'} data-state={state} aria-label={live ? `Pause ${label}` : `Listen to ${label}`} onClick={() => (state === 'idle' ? start() : toggle())}>
-      <Icon name={live ? 'pause' : 'play'} size={18} />{text && <span>{live ? 'Pause' : text}</span>}
+    <button type="button" className={text ? 'btn btn-soft' : 'round'} data-state={state} aria-label={t(live ? k('Pause {name}') : k('Listen to {name}'), { name: label })} onClick={() => (state === 'idle' ? start() : toggle())}>
+      <Icon name={live ? 'pause' : 'play'} size={18} />{text && <span>{live ? t('Pause') : text}</span>}
     </button>
   )
 }
@@ -35,9 +36,9 @@ export function Source({ text, url }: { text: string; url?: string }) {
   return <p className="source">{url ? <a href={url} target="_blank" rel="noreferrer">{text}</a> : text}</p>
 }
 /** Some quotes are cut from the middle of a hadith and lost their first or last quote mark. */
-export function quoted(t: string) {
-  const first = /["“”]/.exec(t), start = first && /["”]/.test(first[0]) && first.index > 0 && /\S/.test(t[first.index - 1]) && t[first.index - 1] !== '('
-  const s = start ? '"' + t : t
+export function quoted(text: string) {
+  const first = /["“”]/.exec(text), start = first && /["”]/.test(first[0]) && first.index > 0 && /\S/.test(text[first.index - 1]) && text[first.index - 1] !== '('
+  const s = start ? '"' + text : text
   return (s.match(/"/g)?.length ?? 0) % 2 ? s + '"' : s
 }
 /** Panel that slides up. The browser's own dialog gives us focus, Escape and the back layer. */
@@ -46,7 +47,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   useEffect(() => { const d = ref.current!; if (open && !d.open) d.showModal(); if (!open && d.open) d.close() }, [open])
   return (
     <dialog ref={ref} className="sheet" aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }}>
-      {open && <div className="sheet-in"><div className="sheet-head"><h2>{title}</h2><button type="button" className="round plain" aria-label="Close" onClick={onClose}><Icon name="close" /></button></div>{children}</div>}
+      {open && <div className="sheet-in"><div className="sheet-head"><h2>{title}</h2><button type="button" className="round plain" aria-label={t('Close')} onClick={onClose}><Icon name="close" /></button></div>{children}</div>}
     </dialog>
   )
 }
@@ -58,7 +59,7 @@ const put = (n: Note | null) => { note = n; subs.forEach((f) => f()) }
 export function say(text: string, undo?: () => void) { put({ text, undo, n: (note?.n ?? 0) + 1 }); clearTimeout(timer); timer = setTimeout(() => put(null), undo ? 7000 : 4000) }
 export function Toast() {
   const n = useSyncExternalStore(listen, () => note)
-  return <div className="toast-area" role="status">{n && <div className="toast" key={n.n}><span>{n.text}</span>{n.undo && <button type="button" onClick={() => { n.undo!(); put(null) }}>Undo</button>}</div>}</div>
+  return <div className="toast-area" role="status">{n && <div className="toast" key={n.n}><span>{n.text}</span>{n.undo && <button type="button" onClick={() => { n.undo!(); put(null) }}>{t('Undo')}</button>}</div>}</div>
 }
 /** Long lists of text open a piece at a time, so pages stay fast. */
 export function useMore(total: number, step = 20) {

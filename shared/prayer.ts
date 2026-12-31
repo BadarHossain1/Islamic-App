@@ -4,6 +4,7 @@ import { MIN, addDays, dhaka } from './time.js'
 export type PrayerId = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
 export const PRAYERS: PrayerId[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
 export const PRAYER_NAME: Record<PrayerId, string> = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' }
+export const PRAYER_BN: Record<PrayerId, string> = { fajr: 'ফজর', dhuhr: 'যোহর', asr: 'আসর', maghrib: 'মাগরিব', isha: 'এশা' }
 
 export interface Place { lat: number; lon: number }
 export interface Waqt { id: PrayerId; day: string; start: number; end: number }

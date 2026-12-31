@@ -8,7 +8,7 @@ export interface Name { n: number; ar: string; la: string; en: string; live: str
 export interface Lesson { dua: string; hint: string; chunks: { ar: string; la: string; en: string }[] }
 export interface SurahInfo { n: number; name: string; verses: number; when: 'night' | 'friday' | 'daily' | 'any'; title: string; why: string; ref: string }
 export interface Verse { ar: string; la: string; en: string }
-export interface District { id: number; name: string; lat: number; lon: number }
+export interface District { id: number; name: string; bn: string; lat: number; lon: number }
 
 // Each file loads once, only when a page needs it.
 const once = <T,>(load: () => Promise<{ default: unknown }>) => { let p: Promise<T> | undefined; return () => (p ??= load().then((m) => m.default as T)) }

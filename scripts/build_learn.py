@@ -105,7 +105,7 @@ def dhikr():
     return [dict(zip(('id', 'ar', 'la', 'en', 'target', 'why', 'ref', 'audio'), d)) for d in D]
 def districts():
     rows = [x for x in load('districts.json') if x.get('type') == 'table'][0]['data']
-    return sorted([dict(id=int(r['id']), name=r['name'], lat=round(float(r['lat']), 4), lon=round(float(r['lon']), 4)) for r in rows], key=lambda r: r['name'])
+    return sorted([dict(id=int(r['id']), name=r['name'], bn=r['bn_name'], lat=round(float(r['lat']), 4), lon=round(float(r['lon']), 4)) for r in rows], key=lambda r: r['name'])
 if __name__ == '__main__':
     H, S, N, L, U, D, T = hadith(), stories(), names(), lessons(), surahs(), dhikr(), districts()
     for n, d in dict(hadith=H, stories=S, names=N, lessons=L, surahs=U, dhikr=D, districts=T).items(): save(n + '.json', d)

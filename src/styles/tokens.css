@@ -38,9 +38,10 @@
   --color-mark: oklch(66% 0.1 198);
   --color-mark-lo: oklch(35% 0.07 215);
 
-  --font-display: 'Reem Kufi Variable', 'Amiri Quran', 'Trebuchet MS', sans-serif;
-  --font-body: 'Figtree Variable', 'Amiri Quran', system-ui, sans-serif;
+  --font-display: 'Reem Kufi Variable', 'Anek Bangla Variable', 'Amiri Quran', 'Trebuchet MS', sans-serif;
+  --font-body: 'Figtree Variable', 'Anek Bangla Variable', 'Amiri Quran', system-ui, sans-serif;
   --font-arabic: 'Amiri Quran', 'Traditional Arabic', serif;
+  --font-system: system-ui, sans-serif;
 
   --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.625rem; --text-2xl: 2.125rem; --text-hero: clamp(2.75rem, 14vw, 3.75rem);
   --arabic-scale: 1;

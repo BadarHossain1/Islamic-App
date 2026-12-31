@@ -1,16 +1,17 @@
 import type { Now } from '../../shared/prayer'
 import { dayNumber } from '../../shared/time'
+import { k } from './lang'
 import type { DayLog } from './store'
 
 export interface Task { id: string; name: string; hint: string; to: string }
 const T: Record<string, Task> = {
-  morning: { id: 'morning', name: 'Morning duas', hint: 'After Fajr', to: '/duas/morning' },
-  evening: { id: 'evening', name: 'Evening duas', hint: 'From Asr to Maghrib', to: '/duas/evening' },
-  tasbeeh: { id: 'tasbeeh', name: '100 tasbeeh', hint: 'At any time', to: '/tasbeeh' },
-  learn: { id: 'learn', name: 'Learn from a dua', hint: 'A few minutes', to: '/learn' },
-  kahf: { id: 'surah-18', name: 'Surah Al-Kahf', hint: 'Every Friday', to: '/surahs/18' },
-  mulk: { id: 'surah-67', name: 'Surah Al-Mulk', hint: 'Before you sleep', to: '/surahs/67' },
-  sleep: { id: 'sleep', name: 'Duas before sleep', hint: 'When you lie down', to: '/duas/sleep' },
+  morning: { id: 'morning', name: k('Morning duas'), hint: k('After Fajr'), to: '/duas/morning' },
+  evening: { id: 'evening', name: k('Evening duas'), hint: k('From Asr to Maghrib'), to: '/duas/evening' },
+  tasbeeh: { id: 'tasbeeh', name: k('100 tasbeeh'), hint: k('At any time'), to: '/tasbeeh' },
+  learn: { id: 'learn', name: k('Learn from a dua'), hint: k('A few minutes'), to: '/learn' },
+  kahf: { id: 'surah-18', name: k('Surah Al-Kahf'), hint: k('Every Friday'), to: '/surahs/18' },
+  mulk: { id: 'surah-67', name: k('Surah Al-Mulk'), hint: k('Before you sleep'), to: '/surahs/67' },
+  sleep: { id: 'sleep', name: k('Duas before sleep'), hint: k('When you lie down'), to: '/duas/sleep' },
 }
 export const isFriday = (key: string) => (dayNumber(key) + 4) % 7 === 5
 /** The small daily list. Friday has one more. */

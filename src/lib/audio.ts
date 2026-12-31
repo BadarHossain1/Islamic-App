@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { files } from './data'
+import { t } from './lang'
 import { getState } from './store'
 
 export interface Part { url: string; lang: 'ar' | 'en'; verse?: number }
@@ -34,11 +35,11 @@ function next() {
   p.track?.onEnd?.()
   if (p.repeat) start(0); else put({ track: null, list: [], i: 0, status: 'idle' })
 }
-export function play(t: Track) {
-  const list = [...t.ar, ...(getState().english ? t.en : [])]; if (!list.length) return
-  put({ track: t, list }); start(t.from ?? 0)
+export function play(track: Track) {
+  const list = [...track.ar, ...(getState().english ? track.en : [])]; if (!list.length) return
+  put({ track, list }); start(track.from ?? 0)
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.sub, artwork: [{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }] })
+    navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.sub, artwork: [{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }] })
     navigator.mediaSession.setActionHandler('play', resume); navigator.mediaSession.setActionHandler('pause', pause)
     navigator.mediaSession.setActionHandler('nexttrack', list.length > 1 ? () => { if (p.i + 1 < p.list.length) start(p.i + 1) } : null)
     navigator.mediaSession.setActionHandler('previoustrack', list.length > 1 ? () => start(Math.max(0, p.i - 1)) : null)
@@ -63,9 +64,9 @@ async function arabic(audioRef: string, key: string): Promise<Part[]> {
   if (kind === 'quran') { const [x, y] = b.split('-').map(Number); return verses(+a, x, y || x) }
   return voice(key, 'ar')
 }
-export const playDua = async (d: { id: string; title: string; audio: string }, onEnd?: () => void) => play({ id: d.id, title: d.title, sub: 'Dua', ar: await arabic(d.audio, `ar:${d.id}`), en: await voice(`dua:${d.id}`, 'en'), onEnd })
-export const playDhikr = async (d: { id: string; la: string; audio: string }) => play({ id: `dhikr-${d.id}`, title: d.la, sub: 'Tasbeeh', ar: await arabic(d.audio, `ar:dhikr-${d.id}`), en: [] })
+export const playDua = async (d: { id: string; title: string; audio: string }, onEnd?: () => void) => play({ id: d.id, title: d.title, sub: t('Dua'), ar: await arabic(d.audio, `ar:${d.id}`), en: await voice(`dua:${d.id}`, 'en'), onEnd })
+export const playDhikr = async (d: { id: string; la: string; audio: string }) => play({ id: `dhikr-${d.id}`, title: d.la, sub: t('Tasbeeh'), ar: await arabic(d.audio, `ar:dhikr-${d.id}`), en: [] })
 /** Things that are read in English only (or the names, which have their Arabic inside). */
 export const playVoice = async (key: string, title: string, sub: string) => play({ id: key, title, sub, ar: await voice(key, 'en'), en: [] })
 export const playSurah = (n: number, name: string, count: number, from = 1, onEnd?: () => void) =>
-  play({ id: `surah-${n}`, title: `Surah ${name}`, sub: 'Mishary Alafasy', ar: verses(n, 1, count), en: [], from: from === 1 ? 0 : from - (n === 1 ? 1 : 0), onEnd })
+  play({ id: `surah-${n}`, title: t('Surah {name}', { name }), sub: t('Mishary Alafasy'), ar: verses(n, 1, count), en: [], from: from === 1 ? 0 : from - (n === 1 ? 1 : 0), onEnd })

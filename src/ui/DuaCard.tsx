@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { Link } from 'wouter'
 import { playDua } from '../lib/audio'
 import type { Dua } from '../lib/data'
+import { num, t } from '../lib/lang'
 import { dayLog, editDay, today, useStore } from '../lib/store'
 import { Icon } from './Icon'
 import { Arabic, Latin, PlayButton, Source } from './bits'
@@ -24,10 +25,10 @@ export const DuaCard = memo(function DuaCard({ dua, lesson }: { dua: Dua; lesson
       <Arabic>{dua.ar}</Arabic><Latin>{dua.la}</Latin><p>{dua.en}</p>
       {dua.why && <p className="why">{dua.why}</p>}
       <div className="dua-foot">
-        <button type="button" className="said" aria-label={`${dua.title}: said ${said} of ${dua.times}`} onClick={tap}><i>{full ? <Icon name="check" size={18} /> : dua.times - said}</i>{full ? 'Done' : dua.times === 1 ? 'Say it once' : said ? `${dua.times - said} more` : `Say it ${dua.times} times`}</button>
-        {lesson && <Link href={`/learn/dua/${dua.id}`} className="text-link">Learn by heart</Link>}
+        <button type="button" className="said" aria-label={t('{name}: said {n} of {all}', { name: dua.title, n: said, all: dua.times })} onClick={tap}><i>{full ? <Icon name="check" size={18} /> : num(dua.times - said)}</i>{full ? t('Done') : dua.times === 1 ? t('Say it once') : said ? t('{n} more', { n: dua.times - said }) : t('Say it {n} times', { n: dua.times })}</button>
+        {lesson && <Link href={`/learn/dua/${dua.id}`} className="text-link">{t('Learn by heart')}</Link>}
       </div>
-      <details><summary>Where it is from</summary><Refs text={dua.ref} /></details>
+      <details><summary>{t('Where it is from')}</summary><Refs text={dua.ref} /></details>
     </article>
   )
 })

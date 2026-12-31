@@ -58,7 +58,7 @@ export async function test(req: Request, send: Sender = realSend) {
   const id = subId(b.endpoint), sub = await env.store.get(id); if (!sub) return fail('Turn alerts on first.', 404)
   if (Date.now() - (sub.tested ?? 0) < 20_000) return fail('Please wait a few seconds and try again.', 429)
   await env.store.put(id, { ...sub, tested: Date.now() })
-  const r = await send(sub, { title: 'Alerts are working', body: 'You will be told when each prayer starts and before it ends.', url: '/prayer', tag: 'test' }, 60, env)
+  const r = await send(sub, { ...(cleanPrefs(sub.prefs).lang === 'bn' ? { title: 'অ্যালার্ট কাজ করছে', body: 'প্রতি ওয়াক্তের শুরুতে আর শেষ হওয়ার আগে আপনাকে জানানো হবে।' } : { title: 'Alerts are working', body: 'You will be told when each prayer starts and before it ends.' }), url: '/prayer', tag: 'test' }, 60, env)
   return r === 'sent' ? json({ ok: true }) : fail('The alert could not be sent. Turn alerts off and on again.', 502)
 }
 
@@ -75,7 +75,7 @@ export async function tick(req: Request, now = Date.now(), send: Sender = realSe
   for (const [id, sub] of await env.store.all()) {
     const place = districts.find((d) => d.id === sub.district); if (!place) continue
     const k = JSON.stringify([sub.district, sub.prefs, sub.done])
-    let due = memo.get(k); if (!due) memo.set(k, (due = dueAlerts(from, now, place, sub.prefs, sub.done)))
+    let due = memo.get(k); if (!due) memo.set(k, (due = dueAlerts(from, now, place, cleanPrefs(sub.prefs), sub.done)))
     for (const e of due) jobs.push(async () => {
       const r = await send(sub as Sub, { title: e.title, body: e.body, url: e.url, tag: e.id.slice(11) }, e.ttl, env); n[r]++
       if (r === 'gone') dead.add(id)

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { lang, t } from './lang'
 import { getState, set } from './store'
 
 export type AlertStatus = 'checking' | 'unsupported' | 'install' | 'notready' | 'blocked' | 'off' | 'on'
@@ -14,11 +15,11 @@ export const useAlertStatus = () => useSyncExternalStore(listen, () => status)
 const call = async (path: string, method: string, data?: unknown) => {
   const r = await fetch(`/api/${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined })
   const out = await r.json().catch(() => null)
-  if (!r.ok || !out) throw new Error(out?.error ?? 'The alert server did not answer. Please try again.')
+  if (!r.ok || !out) throw new Error(out?.error ? t(out.error) : t('The alert server did not answer. Please try again.'))
   return out
 }
-const worker = () => Promise.race([navigator.serviceWorker.ready, new Promise<never>((_, no) => setTimeout(() => no(new Error('The app is still getting ready. Close it, open it again and try once more.')), 8000))])
-const save = async (s: PushSubscription) => { const st = getState(); await call('subscribe', 'POST', { subscription: s.toJSON(), district: st.district ?? 0, prefs: st.alerts }) }
+const worker = () => Promise.race([navigator.serviceWorker.ready, new Promise<never>((_, no) => setTimeout(() => no(new Error(t('The app is still getting ready. Close it, open it again and try once more.'))), 8000))])
+const save = async (s: PushSubscription) => { const st = getState(); await call('subscribe', 'POST', { subscription: s.toJSON(), district: st.district ?? 0, prefs: { ...st.alerts, lang: lang() } }) }
 
 /** Runs when the app opens: checks what this phone can do and refreshes its alert address. */
 export async function checkAlerts() {

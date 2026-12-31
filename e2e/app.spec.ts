@@ -51,6 +51,12 @@ test('today: a normal running clock redraws once a minute, not all the time', as
   const busy = await page.evaluate(async () => { let changes = 0; const m = new MutationObserver((x) => { changes += x.length }); m.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); const t0 = performance.now(); let n = 0; while (performance.now() - t0 < 1000) { await new Promise((r) => setTimeout(r, 0)); n++ } m.disconnect(); return { changes, n } })
   expect(busy.n).toBeGreaterThan(25); expect(busy.changes).toBeLessThan(30)
 })
+test('language: Bangla is chosen once, stays, and changes back', async ({ page }) => {
+  await page.clock.setFixedTime(at('16:10')); await page.goto('/'); await page.getByRole('button', { name: 'বাংলা' }).tap()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('আসর'); await expect(page.locator('html')).toHaveAttribute('lang', 'bn'); await expect(page.locator('.tip-lang')).toHaveCount(0)
+  await page.reload(); await expect(page.getByRole('button', { name: 'আসর পড়েছি' })).toBeVisible(); await expect(page.locator('.five')).toContainText('৩:৫')
+  await page.goto('/settings'); await page.getByRole('button', { name: 'English' }).tap(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings'); expect((await saved(page)).lang).toBe('en')
+})
 test('prayer: another district changes the times and stays chosen', async ({ page }) => {
   await page.clock.setFixedTime(at('10:00')); await page.goto('/prayer'); const times = page.getByRole('table'); const dhaka = await times.innerText()
   await page.getByLabel('Your district').selectOption({ label: 'Sylhet' }); await expect(times).not.toHaveText(dhaka); const sylhet = await times.innerText()
@@ -90,8 +96,8 @@ const PAGES = ['/', '/tasbeeh', '/duas', '/duas/evening', '/surahs', '/surahs/93
 // These only look at the page, so they skip the offline worker and run faster
 test.describe('look', () => {
 test.use({ serviceWorkers: 'block' })
-for (const path of PAGES) for (const theme of ['light', 'dark']) test(`page ${path} is easy to read and use, ${theme}`, async ({ page }) => {
-  await seed(page, { theme, district: 47 }); await page.setViewportSize({ width: 320, height: 640 }); const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message))
+for (const path of PAGES) for (const [theme, lang] of [['light', 'en'], ['dark', 'en'], ['light', 'bn']]) test(`page ${path} is easy to read and use, ${theme}, ${lang}`, async ({ page }) => {
+  await seed(page, { theme, lang, district: 47 }); await page.setViewportSize({ width: 320, height: 640 }); const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message))
   await page.goto(path); await page.locator('h1').first().waitFor(); await page.waitForTimeout(350)
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push('wider than the screen')
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()

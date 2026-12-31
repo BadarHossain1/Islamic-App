@@ -2,18 +2,18 @@ import { useSyncExternalStore } from 'react'
 import { DEFAULT_ALERTS, type AlertPrefs } from '../../shared/alerts'
 import districts from '../data/districts.json'
 import { dayTimes, type PrayerId } from '../../shared/prayer'
-import { addDays, dhaka } from '../../shared/time'
+import { addDays, dhaka, type Lang } from '../../shared/time'
 
 export interface DayLog { prayers: PrayerId[]; done: string[]; reps: Record<string, number>; tasbih: number }
 export interface Bead { count: number; rounds: number; total: number }
 export interface LessonLog { level: number; due: string }
 export interface State {
-  v: 1; district: number | null; theme: 'auto' | 'light' | 'dark'; size: number; latin: boolean; english: boolean; tipOff: boolean
+  v: 1; lang: Lang | null; district: number | null; theme: 'auto' | 'light' | 'dark'; size: number; latin: boolean; english: boolean; tipOff: boolean
   dhikr: string; beads: Record<string, Bead>; days: Record<string, DayLog>
   lessons: Record<string, LessonLog>; names: number[]; alertsOn: boolean; alerts: AlertPrefs
 }
 const KEY = 'islamic-app'
-const FIRST: State = { v: 1, district: null, theme: 'auto', size: 1, latin: true, english: true, tipOff: false, dhikr: 'subhanallah', beads: {}, days: {}, lessons: {}, names: [], alertsOn: false, alerts: DEFAULT_ALERTS }
+const FIRST: State = { v: 1, lang: null, district: null, theme: 'auto', size: 1, latin: true, english: true, tipOff: false, dhikr: 'subhanallah', beads: {}, days: {}, lessons: {}, names: [], alertsOn: false, alerts: DEFAULT_ALERTS }
 const EMPTY: DayLog = { prayers: [], done: [], reps: {}, tasbih: 0 }
 
 function load(): State {

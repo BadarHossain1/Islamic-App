@@ -17,6 +17,7 @@
     "keys": "node scripts/make_keys.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/anek-bangla": "^6.0.0",
     "@fontsource-variable/figtree": "^6.0.1",
     "@fontsource-variable/reem-kufi": "^6.0.2",
     "@fontsource/amiri-quran": "^6.0.1",

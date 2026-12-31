@@ -16,7 +16,7 @@ describe('alerts', () => {
   })
   it('sends Al-Kahf only on Friday', () => { expect(ids(FRIDAY)).toContain('kahf'); expect(ids(KEY)).not.toContain('kahf') })
   it('respects every switch', () => {
-    const off = cleanPrefs({ start: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false }, left: 0, morning: false, evening: false, sleep: { on: false }, surah: { on: false }, kahf: { on: false }, learn: { on: false } })
+    const off = cleanPrefs({ start: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false }, left: 0, morning: false, evening: false, sleep: { on: false }, surah: { on: false }, kahf: { on: false }, learn: { on: false }, sehri: 0, sehriEnd: false, iftar: false })
     expect(ids(FRIDAY, off)).toEqual([])
   })
   it('minute by minute, a whole day sends every alert once, with no doubles', () => {
