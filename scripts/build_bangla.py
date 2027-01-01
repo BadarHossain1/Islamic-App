@@ -18,7 +18,7 @@ def cut(t, spec, name):
     j = t.find(b, i); assert j >= 0, f'{name}: end not found: {b}'
     return t[i:j + len(b)]
 # Typing mistakes in the published files, put right here. They are listed in docs/review.md.
-TYPOS = {'ৰ': 'র', 'ত্রমণ': 'ভ্রমণ', 'দুক্ষি-কষ্টে': 'দুঃখ-কষ্টে', 'আমারা নিজেদের': 'আমরা নিজেদের', 'প্রত্তাবর্তন': 'প্রত্যাবর্তন', 'মক্কা্বাসী': 'মক্কাবাসী', 'আল্লাহরপবিত্রতা': 'আল্লাহর পবিত্রতা', 'ধৈয্যধারণ': 'ধৈর্যধারণ', 'উপেদশ': 'উপদেশ', 'শক্রতা': 'শত্রুতা', 'পূর্ববতী': 'পূর্ববর্তী', 'সম্ভষ্টি': 'সন্তুষ্টি', 'অশ্বস্তি': 'অস্বস্তি', "‘সামাদ'": '‘সামাদ’', 'গ্রহন করে': 'গ্রহণ করে', 'কয়েমকারী': 'কায়েমকারী'}
+TYPOS = {'জয়জুক্ত': 'জয়যুক্ত', 'শেষ রাতে জগতে': 'শেষ রাতে জাগতে', 'আমদের তাওবা': 'আমাদের তাওবা', 'আল’লামু': 'আ‘লামু', 'ৰ': 'র', 'ত্রমণ': 'ভ্রমণ', 'দুক্ষি-কষ্টে': 'দুঃখ-কষ্টে', 'আমারা নিজেদের': 'আমরা নিজেদের', 'প্রত্তাবর্তন': 'প্রত্যাবর্তন', 'মক্কা্বাসী': 'মক্কাবাসী', 'আল্লাহরপবিত্রতা': 'আল্লাহর পবিত্রতা', 'ধৈয্যধারণ': 'ধৈর্যধারণ', 'উপেদশ': 'উপদেশ', 'শক্রতা': 'শত্রুতা', 'পূর্ববতী': 'পূর্ববর্তী', 'সম্ভষ্টি': 'সন্তুষ্টি', 'অশ্বস্তি': 'অস্বস্তি', "‘সামাদ'": '‘সামাদ’', 'গ্রহন করে': 'গ্রহণ করে', 'কয়েমকারী': 'কায়েমকারী'}
 def tidy(t):
     t = re.sub('[\u200b\u200d\u200e\u200f\ufeff]', '', t).replace('হ্\u200cর', 'হর')      # আল্লাহ্‌র is আল্লাহর
     for a, b in TYPOS.items(): t = t.replace(a, b)
@@ -38,16 +38,22 @@ def marks(t):
     t = re.sub(r"^[‘'’]\s*", '', t); t = re.sub(r"([।!?])\s*['’]+\s*।?$", r'\1', t)
     a, b = len(re.findall(r'(?:(?<=\s)|^)‘', t)), len(re.findall(r'’(?=[\s।,;!?]|$)', t))
     if a > b: t = re.sub(r'(^|\s)‘(?=[^‘]*$)', r'\1', t, count=a - b)
+    t = re.sub(r'\s+([।!?])', r'\1', t).replace('‘ ', '‘')
     r = close(t); return r if re.search(r'[।!?]', t[-4:]) else r.rstrip('।')      # many verses go on into the next one, so no full stop is added
 # Only the words of the dua, when the verse also tells a story
 Q_FROM = {'hard-yunus': 'আপনি ব্যতীত কোনো সত্য', 'hard-burden': 'হে আমাদের রব! যদি আমরা বিস্মৃত', 'hard-ayyub': 'আমি তো দুঃখ-কষ্টে', 'guide-knowledge': 'হে আমার রব! আমাকে জ্ঞানে'}
 Q_CALL = ['money-need', 'joy-sulayman', 'joy-parents', 'family-parents', 'family-coolness', 'guide-world', 'guide-kahf', 'forgive-adam', 'forgive-mercy', 'guide-musa', 'family-prayer', 'forgive-all', 'guide-heart']
+# id: first words ... last words, for the tawbah duas that are a part of a verse
+Q_PART = {'tawbah-accept': 'আমাদের তাওবা কবুল করুন। ... পরম দয়ালু', 'tawbah-hear': 'আমরা শুনেছি ও মেনে নিয়েছি। ... প্রত্যাবর্তনস্থল', 'tawbah-righteous': 'হে আমাদের রব! আপনি আমাদের পাপরাশি ... মৃত্যু দিন', 'tawbah-protector': 'আপনিই তো আমাদের অভিভাবক ... আপনিই তো শ্রেষ্ঠ',
+ 'tawbah-believed': 'হে আমাদের রব! ... রক্ষা করুন', 'tawbah-excess': 'হে আমাদের রব! ... সাহায্য করুন', 'tawbah-brother': 'হে আমার রব! ... শ্রেষ্ঠ দয়ালু', 'tawbah-nuh': 'হে আমার রব! ... অন্তর্ভুক্ত হব', 'tawbah-merciful': 'হে আমাদের রব! ... সর্বশ্রেষ্ঠ দয়ালু', 'tawbah-musa': 'হে আমার রব! ... ক্ষমা করুন',
+ 'tawbah-angels': 'হে আমাদের রব! ... রক্ষা করুন', 'tawbah-resentment': 'হে আমাদের রব! ... পরম দয়ালু', 'tawbah-light': 'হে আমাদের রব! ... ক্ষমতাবান', 'tawbah-parents': 'হে আমার রব! ... মুমিন নারীদেরকে'}
 def quran(s, a, b=None): return [marks(Q[s, v]) for v in range(a, (b or a) + 1)]
 def verses(s, a, b=None):
     """Verses one after the other, as one text. In the last two surahs one sentence runs through all of them."""
     return close(' '.join(v if re.search(r'[।!?,;:]$', v) else v + (',' if s > 112 else '।') for v in quran(s, a, b)))
 def dua_quran(d):
     _, s, v = d['audio'].split(':'); a, _, b = v.partition('-'); t = verses(int(s), int(a), int(b or a))
+    if d['id'] in Q_PART: return close(cut(Q[int(s), int(a)], nfc(Q_PART[d['id']]), d['id']))
     start = Q_FROM.get(d['id'], 'হে আমা' if d['id'] in Q_CALL else '')
     i = t.find(start); assert i >= 0, d['id']
     return close(t[i:].replace('রব !', 'রব!').rstrip("’'"))
@@ -56,7 +62,7 @@ def dua_quran(d):
 HISN = {d['global_id']: d for d in load('deenone.json')['duas']}
 SAME = '''7 77|8 80|9 82|10 83|11 84|12 85|13 86|15 90|16 91'''
 NUMBERS = {f'{t}-{a}': int(b) for t in ('morning', 'evening') for a, b in (x.split() for x in SAME.split('|'))} | {'morning-17': 70, 'morning-18': 89, 'morning-19': 93, 'evening-17': 89, 'evening-18': 93, 'evening-19': 94}
-NUMBERS |= {k: int(v) for k, v in (x.split() for x in '''sleep-name 102|sleep-side 99|sleep-soul 100|sleep-punishment 101|sleep-lord 104|sleep-fed 105|sleep-submit 108|sleep-fear 110|wake-life 2|wake-health 4|wake-night 3|salah-1 359|salah-3 64|salah-4 65|salah-5 241|salah-7 223|salah-8 90|salah-13 70|hard-sorrow 117|hard-servant 116|hard-distress 118|hard-mercy 119|hard-lord 121|hard-hasbuna 124|hard-easy 134|hard-loss 147|money-debt 131|money-provision 70|money-lender 197|money-share 196|money-market 204|joy-thanks 193|joy-wow 241|sick-visit 141|sick-cure 142|sick-pain 231|sick-health 80|grave-visit 160|grave-place 158|grave-after 159|grave-eyes 148|grave-janazah 149|grave-janazah-all 150|grave-comfort 156|home-leave 17|home-leave-2 18|home-enter 19|home-clothes 6|home-new 7|wudu-in 11|wudu-out 12|wudu-end 14|wudu-end-2 15|masjid-in 21|food-end 175|food-host 177|fast-open 171|fast-host 179|travel-ride 201|travel-family 206|travel-traveller 207|travel-stop 94|family-wedding 185|family-protect 139|people-anger 133|people-gathering 16|people-sneeze-back 184|people-love 195|people-afflicted 189|sky-wind 162|sky-thunder 163|sky-rain 167|sky-after 168|sky-heavy 169|sky-moon 170|forgive-best 77'''.split('|'))}
+NUMBERS |= {k: int(v) for k, v in (x.split() for x in '''tawbah-abu-bakr 54|tawbah-everything 55|tawbah-sujud 43|tawbah-pleasure 44|tawbah-ruku 31|tawbah-between 45|tawbah-seven 46|tawbah-wash 24|tawbah-living 236|tawbah-hundred 190|tawbah-five 245|tawbah-iftar 172|sleep-name 102|sleep-side 99|sleep-soul 100|sleep-punishment 101|sleep-lord 104|sleep-fed 105|sleep-submit 108|sleep-fear 110|wake-life 2|wake-health 4|wake-night 3|salah-1 359|salah-3 64|salah-4 65|salah-5 241|salah-7 223|salah-8 90|salah-13 70|hard-sorrow 117|hard-servant 116|hard-distress 118|hard-mercy 119|hard-lord 121|hard-hasbuna 124|hard-easy 134|hard-loss 147|money-debt 131|money-provision 70|money-lender 197|money-share 196|money-market 204|joy-thanks 193|joy-wow 241|sick-visit 141|sick-cure 142|sick-pain 231|sick-health 80|grave-visit 160|grave-place 158|grave-after 159|grave-eyes 148|grave-janazah 149|grave-janazah-all 150|grave-comfort 156|home-leave 17|home-leave-2 18|home-enter 19|home-clothes 6|home-new 7|wudu-in 11|wudu-out 12|wudu-end 14|wudu-end-2 15|masjid-in 21|food-end 175|food-host 177|fast-open 171|fast-host 179|travel-ride 201|travel-family 206|travel-traveller 207|travel-stop 94|family-wedding 185|family-protect 139|people-anger 133|people-gathering 16|people-sneeze-back 184|people-love 195|people-afflicted 189|sky-wind 162|sky-thunder 163|sky-rain 167|sky-after 168|sky-heavy 169|sky-moon 170|forgive-best 77'''.split('|'))}
 CUTS = {  # id: number, meaning, pronunciation
  'morning-5': (75, 'আমরা আল্লাহর জন্য সকালে ... কবরে আযাব হওয়া থেকে।', 'আসবাহ্‌না ... ফিল ক্বাবরি'),
  'evening-5': (75, 'আমরা আল্লাহর জন্য বিকালে ... কবরে আযাব হওয়া থেকে।', 'আমসাইনা ... ফিল ক্বাবরি'),
@@ -172,11 +178,16 @@ P_BN = {
  'arafah': 'আবূ কাতাদাহ (রা.) | আরাফাহ দিবসের সওম ... ক্ষতিপূরণ হয়ে যাবে।', 'ashura': 'আবূ কাতাদাহ (রা.) | আশুরার সওম সম্পর্কে ... কাফফারাহ হয়ে যাবে।',
  'ashura9': 'আবদুল্লাহ ইবনু আব্বাস (রা.) | আমি যদি ... পালন করব।', 'shawwal': 'আবূ আইয়ূব আল আনসারী (রা.) | *', 'eid': 'আবূ হুরায়রাহ (রা.) | *', 'tashriq': 'নুবায়শাহ আল হুযালী (রা.) | *',
  'ramadan': 'আবূ হুরাইরাহ (রা.) | *', 'sehri': 'আনাস ইবনু মালিক (রা.) | *', 'iftar': 'সাহল ইবনু সা‘দ (রা.) | *', 'taraweeh': 'আবূ হুরাইরাহ (রা.) | *', 'ten': '‘আয়িশাহ (রা.) | *', 'qadr': '‘আয়িশাহ (রা.) | *',
- 'missed': 'আনাস (রা.) | যদি কেউ কোনো ... কাফ্ফারা নেই।', 'made-up': '‘আয়িশাহ (রা.) | আমার উপর ... পারতাম না।', 'zakat': 'আলী ইবনু আবূ তালিব (রা.) | তোমার কাছে দুইশো ... অর্ধ দীনার যাকাত দিতে হবে।'}
+ 'missed': 'আনাস (রা.) | যদি কেউ কোনো ... কাফ্ফারা নেই।', 'made-up': '‘আয়িশাহ (রা.) | আমার উপর ... পারতাম না।', 'zakat': 'আলী ইবনু আবূ তালিব (রা.) | তোমার কাছে দুইশো ... অর্ধ দীনার যাকাত দিতে হবে।',
+ 'twelve': 'উম্মু হাবীবা (রা.) | যে ব্যক্তি দিন রাতে বার ... পূর্বে দুই রাকাআত', 'fajr-two': '‘আয়িশাহ (রা.) | ফজরের দু\' রাকাআত ... থেকে উত্তম', 'duha': 'আবূ যার (রা.) | প্রতিটি দিন শুরু ... সমকক্ষ হতে পারে',
+ 'last-third': 'আবূ হুরাইরাহ (রা.) | মহামহিম ... ক্ষমা করব', 'night': 'ইবনু ‘উমার (রা.) | রাতের সালাত দু’ দু’ ... বিতর হয়ে যাবে', 'eleven': '‘আয়িশাহ (রা.) | আল্লাহর রাসূল ﷺ রমাযান মাসে এবং ... (বিতর) সালাত আদায় করতেন', 'witr': 'জাবির ইবনু আবদুল্লাহ (রা.) | তোমাদের কেউ যদি শেষ রাতে ... সর্বাপেক্ষা উত্তমও বটে',
+ 'jumuah': 'সালমান ফারিসী (রা.) | যে ব্যক্তি জুমু‘আহর দিন ... মাফ করে দেয়া হয়', 'jumuah-four': 'আবূ হুরায়রাহ (রা.) | তোমাদের কেউ যখন ... চার রাকাআত (সুন্নাত) সালাত আদায় করে', 'asr-four': 'ইবনু উমার (রা.) | যে ব্যক্তি আসরের ... অনুগ্রহ করুন', 'tawbah-two': 'আবূ বাকর (রা.) | যখন কোনো বান্দা ... ক্ষমা করেন',
+ 'istikhara': 'জাবির ইবনু ‘আবদুল্লাহ (রা.) | তোমাদের কেউ কোন কাজের ... এ দু’আ পড়ে', 'wudu-two': 'আবূ হুরাইরাহ (রা.) | হে বিলাল! ... আমার তাক্দীরে লেখা ছিল', 'mosque-two': 'আবূ কাতাদাহ সালামী (রা.) | তোমাদের কেউ মসজিদে ... আদায় করে নেয়', 'eid-two': 'ইবনু ‘আব্বাস (রা.) | নবী ﷺ ‘ঈদুল ফিত্রে ... আদায় করেননি',
+ 'no-prayer': 'আবূ সা‘ঈদ খুদরী (রা.) | ফজরের পর ... কোন সালাত নেই', 'three-times': 'উকবাহ ইবনু আমির আল জুহানী (রা.) | রসূলুল্লাহ ﷺ তিনটি সময়ে ... অস্ত যাওয়া পর্যন্ত'}
 def proofs():
     out = {}
     for line in PROOFS.splitlines():
-        id, src = [x.strip() for x in line.split('|')][:2]; book, n = src.split(); who, spec = P_BN[id].split(' | '); t = clean(book, int(n))
+        id, src = [x.strip() for x in line.split('|')][:2]; book, n = src.split(); n = n.split('=')[0]; who, spec = P_BN[id].split(' | '); t = clean(book, int(n))
         out[id] = dict(who=who.strip(), text=close(narrator(t, book)[1] if spec == '*' else cut(t, spec, id)))
     return out
 
@@ -199,22 +210,22 @@ def lessons():
         hint, parts = mine.pop(l['dua']); c = [dict(zip(('la', 'en'), p.split(';'))) for p in parts.split(' / ')]
         assert len(c) == len(l['chunks']) and all(len(x) == 2 for x in c), l['dua']; out.append(dict(dua=l['dua'], hint=hint, chunks=c))
     assert not mine; return out
-def stories():
+def stories(name='stories'):
     blocks = {}
-    for b in nfc((AUTH / 'stories.txt').read_text(encoding='utf-8')).split('@ ')[1:]:
+    for b in nfc((AUTH / f'{name}.txt').read_text(encoding='utf-8')).split('@ ')[1:]:
         head, body, lesson, q = [x.strip() for x in re.match(r'(.*?)\n(.*?)\n> (.*?)\n= (.*)', b.strip(), re.S).groups()]; id, *head = head.split(' | '); blocks[id] = (head, body, lesson, q)
     out = []
-    for s in get('stories.json'):
+    for s in get(f'{name}.json'):
         (kind, title, when), body, lesson, q = blocks.pop(s['id'])
         if q == 'english': quote = dict(english=True)
-        elif q == 'quran': a, v = re.match(r'Quran (\d+):([\d-]+)', s['quote']['ref']).groups(); v, _, w = v.partition('-'); quote = dict(text=verses(int(a), int(v), int(w or v)))
+        elif q == 'quran': a, v = re.match(r'Quran (\d+):([\d-]+)', s['quote']['ref']).groups(); v, _, w = v.partition('-'); text = verses(int(a), int(v), int(w or v)); quote = dict(text=text + (next((c for o, c in ("''", '‘’') if len(re.findall(rf'(?:(?<=\s)|^){o}', text)) > len(re.findall(rf'{c}(?=[\s।,;!?]|$)', text))), '') if name == 'prophets' else ''))   # a speech that ends with the verse
         else:
             src, spec = q.split(' | '); n = int(src.split()[1]); quote = dict(text=close(cut(clean('bukhari', n), honour(spec), s['id'])))
             if s['quote']['ref'] != f'Sahih al-Bukhari {n}': quote |= dict(ref=f'Sahih al-Bukhari {n}', url=f'https://sunnah.com/bukhari:{n}')
         out.append(dict(id=s['id'], kind=kind, title=title, when=when, body=body, lesson=lesson, quote=quote))
     assert not blocks; return out
 if __name__ == '__main__':
-    L = lessons(); D = dict(duas=duas(L), dhikr=dhikr(), hadith=hadith(), stories=stories(), names=names(), lessons=L, surahs=surahs(), proofs=proofs())
+    L = lessons(); D = dict(duas=duas(L), dhikr=dhikr(), hadith=hadith(), stories=stories(), prophets=stories('prophets'), names=names(), lessons=L, surahs=surahs(), proofs=proofs())
     for k, v in D.items(): save(f'bn/{k}.json', nfc(v))
     for s in get('surahs.json'): save(f"bn/surah/{s['n']}.json", nfc([dict(en=v) for v in quran(s['n'], 1, s['verses'])]))
     gaps = [d['id'] for d in D['duas']['duas'] if d.get('english')] + ['story ' + s['id'] for s in D['stories'] if s['quote'].get('english')]

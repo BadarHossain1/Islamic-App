@@ -45,9 +45,9 @@ def quote(line):
     j = t.find(b, i); assert j >= 0, f'bukhari {n}: end not found: {b}'
     q = t[i:j + len(b)].strip(' "\'')
     return dict(text=finish(q).strip('"') if q.count('"') % 2 else finish(q), ref=f'Sahih al-Bukhari {n}', url=f'https://sunnah.com/bukhari:{n}')
-NAMES = {**SURAH, 17: 'Al-Isra', 48: 'Al-Fath', 93: 'Ad-Duha', 96: "Al-'Alaq", 32: 'As-Sajdah', 36: 'Ya-Sin', 55: 'Ar-Rahman', 56: "Al-Waqi'ah", 67: 'Al-Mulk', 87: "Al-A'la", 94: 'Ash-Sharh', 97: 'Al-Qadr', 103: "Al-'Asr", 108: 'Al-Kawthar', 109: 'Al-Kafirun', 110: 'An-Nasr'}
+NAMES = {**SURAH, 12: 'Yusuf', 19: 'Maryam', 26: "Ash-Shu'ara", 34: 'Saba', 37: 'As-Saffat', 51: 'Adh-Dhariyat', 17: 'Al-Isra', 48: 'Al-Fath', 93: 'Ad-Duha', 96: "Al-'Alaq", 32: 'As-Sajdah', 36: 'Ya-Sin', 55: 'Ar-Rahman', 56: "Al-Waqi'ah", 67: 'Al-Mulk', 87: "Al-A'la", 94: 'Ash-Sharh', 97: 'Al-Qadr', 103: "Al-'Asr", 108: 'Al-Kawthar', 109: 'Al-Kafirun', 110: 'An-Nasr'}
 BOOKS = {'tirmidhi': ('Jami` at-Tirmidhi', 'tirmidhi'), 'abudawud': ('Sunan Abi Dawud', 'abudawud')}
-# id | book number | who said it | first words ... last words. Muslim uses the place in the file, like in pick_hadith.
+# id | book number (place in the file=printed number, when the file is off) | who said it | first words ... last words. Muslim uses the place in the file, like in pick_hadith.
 PROOFS = '''monday | tirmidhi 747 | Abu Hurairah | Deeds are presented ... while I am fasting
 white | tirmidhi 761 | Abu Dharr | O Abu Dharr! ... and fifteenth
 arafah | muslim 2746 | Abu Qatada | I seek from Allah that fasting on the day of 'Arafa ... the coming years
@@ -64,19 +64,36 @@ ten | bukhari 2024 | | With the start of the last ten days ... awake for the pra
 qadr | bukhari 2017 | `Aisha | Search for the Night of Qadr ... days of Ramadan
 missed | bukhari 597 | Anas | If anyone forgets a prayer ... except to pray the same
 made-up | bukhari 1950 | | Sometimes I missed some days ... month of Sha'ban
-zakat | abudawud 1573 | Ali ibn Abi Talib | When you possess two hundred dirhams ... half a dinar is payable'''
+zakat | abudawud 1573 | Ali ibn Abi Talib | When you possess two hundred dirhams ... half a dinar is payable
+twelve | tirmidhi 415 | Umm Habibah | Whoever prays twelve ... before Fajr in the morning Salat
+fajr-two | muslim 1688 | A'isha | The two rak'ahs at dawn ... what it contains
+duha | muslim 1671 | Abu Dharr | In the morning charity ... in the forenoon will suffice
+last-third | bukhari 1145 | Abu Huraira | Our Lord, the Blessed ... so that I may forgive him?
+night | bukhari 990 | Ibn `Umar | The night prayer is offered ... which he has prayed before
+eleven | bukhari 1147 | `Aisha | Allah's Messenger (ﷺ) never exceeded ... then three rak`at
+witr | muslim 1767 | Jabir | He who amongst you is afraid ... and that is better
+jumuah | bukhari 883 | Salman al-Farsi | Whoever takes a bath on Friday ... would be forgiven
+jumuah-four | muslim 2036 | Abu Huraira | When any one of you observes ... afterwards
+asr-four | tirmidhi 430 | Ibn Umar | May Allah have mercy ... before Al-Asr
+tawbah-two | abudawud 1521 | Abu Bakr as-Siddiq | When a servant (of Allah) commits ... Allah pardons him
+istikhara | bukhari 1166=1162 | Jabir bin `Abdullah | If anyone of you thinks ... compulsory ones
+wudu-two | bukhari 1149 | Abu Huraira | Tell me of the best deed ... as was written for me
+mosque-two | bukhari 444 | Abu Qatada | If anyone of you enters ... before sitting
+eid-two | bukhari 964 | Ibn `Abbas | The Prophet (ﷺ) offered ... before or after it
+no-prayer | bukhari 586 | Abu Sa`id al-Khudri | There is no prayer ... till the sun sets
+three-times | muslim 1929 | Uqba ibn Amir | There were three times ... setting till it sets'''
 def proofs():
     more = {b: {h['hadithnumber']: squash(h['text']) for h in load(f'h-eng-{b}.json')['hadiths']} for b in BOOKS}; out = {}
     for line in PROOFS.splitlines():
-        id, src, who, cut = [x.strip() for x in line.split('|')]; book, n = src.split(); n = int(n); a, b = cut.split(' ... ')
+        id, src, who, cut = [x.strip() for x in line.split('|')]; book, n = src.split(); n, _, real = n.partition('='); n = int(n); a, b = cut.split(' ... ')
         t, num = (BUK[n], n) if book == 'bukhari' else (MUS[n][1], MUS[n][0]) if book == 'muslim' else (more[book][n], n)
         i = t.find(a); assert i >= 0, f'{id}: start not found'; j = t.find(b, i); assert j >= 0, f'{id}: end not found'
         name, slug = {'bukhari': ('Sahih al-Bukhari', 'bukhari'), 'muslim': ('Sahih Muslim', 'muslim'), **BOOKS}[book]
-        out[id] = dict(who=who, text=finish(t[i:j + len(b)]), ref=f'{name} {num}', url=f'https://sunnah.com/{slug}:{num}')
+        num = real or num; out[id] = dict(who=who, text=finish(t[i:j + len(b)].replace('*', '')), ref=f'{name} {num}', url=f'https://sunnah.com/{slug}:{num}')
     return out
-def stories():
+def stories(name='stories'):
     out = []
-    for block in (AUTH / 'stories.txt').read_text(encoding='utf-8').split('@ ')[1:]:
+    for block in (AUTH / f'{name}.txt').read_text(encoding='utf-8').split('@ ')[1:]:
         head, body, lesson, q = [x.strip() for x in re.match(r'(.*?)\n(.*?)\n> (.*?)\n= (.*)', block.strip(), re.S).groups()]
         id, kind, title, when = [x.strip() for x in head.split(' | ')]
         out.append(dict(id=id, kind=kind, title=title, when=when, body=body, lesson=lesson, quote=quote(q)))
@@ -111,11 +128,30 @@ SURAHS = [  # number, verses (None = all), when, short reason, evidence
  (93, None, 'any', 'When you feel low', 'Allah sent it to comfort the Prophet ﷺ after a time of silence.', 'Sahih al-Bukhari 4950'),
  (94, None, 'any', 'When things are hard', 'It promises, twice, that ease comes with hardship.', ''),
  (103, None, 'any', 'Any time', 'Three short verses about time, faith, good deeds, truth and patience.', '')]
+def word_times():
+    """When each word of Mishary Alafasy's recitation starts, in milliseconds: {(surah, verse): [ms, ...]}. From cpfair/quran-align, made for the same files the app plays."""
+    return {(v['surah'], v['ayah']): v['segments'] for v in load('align-alafasy.json')}
+def timed(s, v, la, times):
+    """The start of each Arabic word, and how many words of the pronunciation belong to it (only when that is not one each)."""
+    words = Q['ar'][s, v].split(); seg = times[s, v]
+    if (s, v) == (36, 22): assert len(seg) == len(words) + 1 and la.startswith('Wama liya'); seg = [[0, 1, seg[0][2], seg[1][3]]] + [[a - 1, b - 1, c, d] for a, b, c, d in seg[2:]]
+    t = [None] * len(words)
+    for a, b, start, end in seg:
+        for i in range(a, b): assert t[i] is None, (s, v, i); t[i] = start if i == a else round(start + (end - start) * (i - a) / (b - a))   # a few words share one time
+    for i, x in enumerate(t):
+        if x is None: assert i, (s, v); t[i] = t[i - 1]
+    assert all(a <= b for a, b in zip(t, t[1:])), (s, v, t)
+    n = la.split(); w = []; i = 0
+    for word in words:                                          # يَٰأَهْلَ is one word in Arabic and two in the pronunciation: "Ya ahla"
+        k = 2 if len(n) > len(words) and ((n[i] == 'Ya' or n[i] == 'ya') and word.startswith('\u064a\u064e\u0670') or (s, v, n[i]) in ((114, 6, 'wa'), (56, 48, 'Awa'), (36, 22, 'Wama'))) else 1
+        w.append(k); i += k
+    assert i == len(n), (s, v, i, len(n), la)
+    return dict(t=t) | (dict(w=w) if set(w) != {1} else {})
 def surahs():
-    index = []; count = {}
+    index = []; count = {}; times = word_times()
     for s, v in Q['ar']: count[s] = max(count.get(s, 0), v)
     for s, _, when, title, why, ref in SURAHS:
-        verses = [dict(ar=Q['ar'][s, v], la=tidy_quran_la(Q['la'][s, v]), en=close(Q['en'][s, v])) for v in range(1, count[s] + 1)]
+        verses = [dict(ar=Q['ar'][s, v], la=(la := tidy_quran_la(Q['la'][s, v])), en=close(Q['en'][s, v]), **timed(s, v, la, times)) for v in range(1, count[s] + 1)]
         save(f'surah/{s}.json', verses); index.append(dict(n=s, name=NAMES[s], verses=count[s], when=when, title=title, why=why, ref=ref))
     return index
 def dhikr():
@@ -135,7 +171,7 @@ def districts():
     rows = [x for x in load('districts.json') if x.get('type') == 'table'][0]['data']
     return sorted([dict(id=int(r['id']), name=r['name'], bn=r['bn_name'], lat=round(float(r['lat']), 4), lon=round(float(r['lon']), 4)) for r in rows], key=lambda r: r['name'])
 if __name__ == '__main__':
-    H, S, N, L, U, D, T, F = hadith(), stories(), names(), lessons(), surahs(), dhikr(), districts(), proofs()
-    for n, d in dict(hadith=H, stories=S, names=N, lessons=L, surahs=U, dhikr=D, districts=T, proofs=F).items(): save(n + '.json', d)
-    assert all(x['ref'] for x in H + D) and all(s['quote']['ref'] for s in S)
-    print(len(H), 'hadith,', len(S), 'stories,', len(N), 'names,', len(L), 'dua lessons,', len(U), 'surahs,', len(D), 'dhikr,', len(T), 'districts,', len(F), 'proofs')
+    H, S, X, N, L, U, D, T, F = hadith(), stories(), stories('prophets'), names(), lessons(), surahs(), dhikr(), districts(), proofs()
+    for n, d in dict(hadith=H, stories=S, prophets=X, names=N, lessons=L, surahs=U, dhikr=D, districts=T, proofs=F).items(): save(n + '.json', d)
+    assert all(x['ref'] for x in H + D) and all(s['quote']['ref'] for s in S + X)
+    print(len(H), 'hadith,', len(S), 'stories,', len(X), 'prophet stories,', len(N), 'names,', len(L), 'dua lessons,', len(U), 'surahs,', len(D), 'dhikr,', len(T), 'districts,', len(F), 'proofs')

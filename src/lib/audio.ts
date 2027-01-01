@@ -45,6 +45,8 @@ export function play(track: Track) {
     navigator.mediaSession.setActionHandler('previoustrack', list.length > 1 ? () => start(Math.max(0, p.i - 1)) : null)
   }
 }
+/** Where the sound is now, in milliseconds */
+export const position = () => (el?.currentTime ?? 0) * 1000
 export const pause = () => audio().pause()
 export const resume = () => { if (p.status === 'error') start(p.i); else audio().play().catch(() => put({ status: 'error' })) }
 export const toggle = () => (p.status === 'playing' || p.status === 'loading' ? pause() : resume())

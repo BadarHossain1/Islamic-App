@@ -5,8 +5,9 @@ import { fastsFor } from '../../shared/hijri'
 import { MIN, addDays, dhaka, pickDaily } from '../../shared/time'
 import { playDua, playVoice } from '../lib/audio'
 import { useNow } from '../lib/clock'
-import { useData } from '../lib/data'
+import { files, useData } from '../lib/data'
 import { clock, hm, islamicDate, longDate, prayer, span, t } from '../lib/lang'
+import { another, prophetOf } from '../lib/prophets'
 import { bestNow, isDone, tasks } from '../lib/plan'
 import { isApple, isInstalled, tellDone } from '../lib/push'
 import { OWED } from '../lib/state'
@@ -14,10 +15,12 @@ import { daysUntil, fastingNow, ramadanMonth } from '../lib/ramadan'
 import { appDay, dayLog, islamicDay, set, streak, toggleDone, togglePrayer, usePlace, useStore } from '../lib/store'
 import { DistrictPicker, nameOf } from '../ui/DistrictPicker'
 import { Countdown, IftarDua } from '../ui/Fasting'
+import { ExtraToday } from '../ui/Extras'
 import { Icon } from '../ui/Icon'
 import { Languages } from '../ui/Languages'
 import { MoonAsk } from '../ui/Moon'
 import { Sky, skyName } from '../ui/Sky'
+import { SurahDay } from '../ui/SurahDay'
 import { Arabic, Check, Latin, PlayButton, Sheet, Source, quoted } from '../ui/bits'
 
 export function markPrayer(id: PrayerId, key: string, done: boolean) { togglePrayer(id, key); tellDone(`${key}:${id}`, done) }
@@ -111,6 +114,17 @@ function Daily({ dayKey }: { dayKey: string }) {
     </>
   )
 }
+/** One moment from the life of an earlier prophet. Everyone gets the same one each day, and can ask for another. */
+function Prophet({ dayKey }: { dayKey: string }) {
+  const list = useData('prophets'), [other, setOther] = useState<string | null>(null), s = list.find((x) => x.id === other) ?? prophetOf(list, dayKey)
+  return (
+    <section className="block prophet-day" aria-labelledby="prophet">
+      <div className="row-head"><h2 id="prophet">{t('From the lives of the prophets')}</h2><PlayButton id={`prophet:${s.id}`} label={t('the story')} start={() => playVoice(`prophet:${s.id}`, s.title, t('Computer voice'))} /></div>
+      <div className="prophet-text" aria-live="polite" key={s.id}><p className="who">{s.kind}</p><h3>{s.title}</h3><p className="hint">{s.when}</p><p>{s.body}</p><p className="lesson"><b>{t('What we learn:')}</b> {s.lesson}</p></div>
+      <div className="actions"><Link href={`/learn/prophets/${s.id}`} className="btn btn-soft">{t('Read the verses behind it')}</Link><button type="button" className="btn btn-soft" onClick={() => setOther(another(list, s.id).id)}><Icon name="swap" size={18} />{t('Another story')}</button></div>
+    </section>
+  )
+}
 /** Things that are not needed every day. */
 function More({ now }: { now: number }) {
   const place = usePlace(), moon = useStore((s) => s.moon), owed = useStore((s) => OWED.reduce((n, id) => n + (s.owed[id]?.left ?? 0), 0)), today = dhaka(now).key, r = ramadanMonth(islamicDay(now, place), moon), f = fastingNow(now, place, moon), left = daysUntil(today, r.start)
@@ -132,7 +146,10 @@ function Tip() {
     <aside className="tip"><div><b>{t('Keep Noor on your home screen')}</b><p>{isApple() ? t('In Safari, tap Share, then "Add to Home Screen". Alerts on iPhone only work after this.') : t('Open your browser menu, then tap "Add to Home screen" or "Install app".')}</p></div><button type="button" className="round plain" aria-label={t('Hide this tip')} onClick={() => set({ tipOff: true })}><Icon name="close" size={20} /></button></aside>
   )
 }
+/** All the texts of this page, asked for together. Without this each one would wait for the one before it. */
+const TEXTS = ['surahs', 'hadith', 'lessons', 'names', 'stories', 'duas', 'prophets'] as const
 export default function Today() {
+  for (const k of TEXTS) files[k]().catch(() => {}) // a failed load is shown by the section that needs it
   const now = useNow(), place = usePlace(), key = appDay(now, place), moon = useStore((s) => s.moon), f = fastingNow(now, place, moon), day = dayTimes(dhaka(now).key, place), fasting = fastsFor(day.key, moon).ramadan
-  return <><Header now={now} /><div className="fringe" data-sky={skyName(prayerNow(now, place), now)} /><Tip /><MoonAsk now={now} />{f && <Countdown f={f} now={now} place={place} link />}{fasting && <IftarDua now={now} maghrib={day.maghrib} />}<Plan now={now} /><More now={now} /><Suspense fallback={<div className="wait" />}><Daily dayKey={key} /></Suspense></>
+  return <><Header now={now} /><div className="fringe" data-sky={skyName(prayerNow(now, place), now)} /><Tip /><MoonAsk now={now} />{f && <Countdown f={f} now={now} place={place} link />}{fasting && <IftarDua now={now} maghrib={day.maghrib} />}<Plan now={now} /><ExtraToday now={now} /><Suspense fallback={<div className="wait" />}><div className="block"><SurahDay dayKey={key} /></div><More now={now} /><Daily dayKey={key} /><Prophet dayKey={key} /></Suspense></>
 }

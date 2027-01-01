@@ -142,5 +142,10 @@
   "joy-news": {
     "ref": "Sunan Ibn Majah 3803; Al-Hakim 1/499"
   },
-  "fast-host": {"en": "May the fasting break their fast in your home, and may the dutiful and pious eat your food, and may the angels send prayers upon you."}
+  "fast-host": {"en": "May the fasting break their fast in your home, and may the dutiful and pious eat your food, and may the angels send prayers upon you."},
+  "tawbah-living": {
+    "la": "Astaghfirullahal-'atheemal-lathee la ilaha illa huwal-hayyul-qayyoomu wa-atoobu ilayh",
+    "en": "I seek forgiveness from Allah, the Magnificent, whom there is none worthy of worship but Him, the Living, Al-Qayyum, and I repent to Him."
+  },
+  "tawbah-hundred": {"en": "O my Lord, forgive me and turn towards me (to accept my repentance). Verily You are The Oft-Returning, The Oft-Forgiving."}
 }

@@ -3,7 +3,7 @@ import { correct } from '../../shared/hijri'
 import { dayTimes, type PrayerId } from '../../shared/prayer'
 import { addDays, dhaka } from '../../shared/time'
 import districts from '../data/districts.json'
-import { REVIEW, clean, type DayLog, type Fast, type OwedId, type State } from './state'
+import { GOALS, REVIEW, clean, type DayLog, type Fast, type OwedId, type State } from './state'
 export type { State, DayLog } from './state'
 
 const KEY = 'islamic-app'
@@ -55,6 +55,12 @@ export function countBead(id: string, target: number): boolean {
   set((s) => ({ beads: { ...s.beads, [id]: { count: full ? 0 : b.count + 1, rounds: b.rounds + (full ? 1 : 0), total: b.total + 1 } } }))
   editDay(today(), (d) => ({ tasbih: d.tasbih + 1 }))
   return full
+}
+/** The numbers to choose from: the dhikr's own one first. */
+export const goalsFor = (own: number) => [own, ...GOALS.filter((n) => n !== own)]
+/** Choose how many to count. The beads of this round stay when they still fit, and the rounds start again, because they have a new size. */
+export function setGoal(id: string, goal: number, own: number) {
+  set((s) => { const { [id]: _, ...rest } = s.goals, b = s.beads[id]; return { goals: goal === own ? rest : { ...rest, [id]: goal }, ...(b && { beads: { ...s.beads, [id]: { ...b, count: b.count % goal, rounds: 0 } } }) } })
 }
 /** When to look at a learned dua again: 1, 3, 7, 14, 30, then every 60 days. */
 export function reviewed(id: string, knew: boolean) {

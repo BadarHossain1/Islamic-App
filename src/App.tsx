@@ -10,9 +10,9 @@ import Today from './pages/Today'
 const pages = {
   Tasbeeh: () => import('./pages/Tasbeeh'), Duas: () => import('./pages/Duas'), DuaGroup: () => import('./pages/DuaGroup'), Surahs: () => import('./pages/Surahs'), Surah: () => import('./pages/Surah'),
   Learn: () => import('./pages/Learn'), Lesson: () => import('./pages/Lesson'), Names: () => import('./pages/Names'), Stories: () => import('./pages/Stories'), HadithList: () => import('./pages/HadithList'), Prayer: () => import('./pages/Prayer'), Settings: () => import('./pages/Settings'),
-  Ramadan: () => import('./pages/Ramadan'), Fasts: () => import('./pages/Fasts'), Missed: () => import('./pages/Missed'), Quiz: () => import('./pages/Quiz'), Zakat: () => import('./pages/Zakat'),
+  Ramadan: () => import('./pages/Ramadan'), Fasts: () => import('./pages/Fasts'), Missed: () => import('./pages/Missed'), Quiz: () => import('./pages/Quiz'), Zakat: () => import('./pages/Zakat'), Extras: () => import('./pages/Extras'), Prophets: () => import('./pages/Prophets'),
 }
-const [Tasbeeh, Duas, DuaGroup, Surahs, Surah, Learn, Lesson, Names, Stories, HadithList, Prayer, Settings, Ramadan, Fasts, Missed, Quiz, Zakat] = Object.values(pages).map((p) => lazy(p as () => Promise<{ default: React.ComponentType }>))
+const [Tasbeeh, Duas, DuaGroup, Surahs, Surah, Learn, Lesson, Names, Stories, HadithList, Prayer, Settings, Ramadan, Fasts, Missed, Quiz, Zakat, Extras, Prophets] = Object.values(pages).map((p) => lazy(p as () => Promise<{ default: React.ComponentType }>))
 /** Fetch the other pages once the first one is on screen, so moving around feels instant. */
 export const warmUp = () => Object.values(pages).forEach((p) => p().catch(() => {}))
 
@@ -20,7 +20,7 @@ const TABS: { to: string; name: string; icon: IconName }[] = [
   { to: '/', name: k('Today'), icon: 'sun' }, { to: '/tasbeeh', name: k('Tasbeeh'), icon: 'beads' }, { to: '/duas', name: k('Duas'), icon: 'hands' }, { to: '/surahs', name: k('Surahs'), icon: 'book' }, { to: '/learn', name: k('Learn'), icon: 'lamp' },
 ]
 /** Pages that are opened from Today, so its tab stays marked. */
-const FROM_TODAY = ['/', '/prayer', '/ramadan', '/fasts', '/missed', '/zakat']
+const FROM_TODAY = ['/', '/prayer', '/ramadan', '/fasts', '/missed', '/zakat', '/extra']
 const THEME = { light: '#eff5fa', dark: '#0f1428' }
 
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> {
@@ -58,7 +58,7 @@ export function App() {
               <Route path="/" component={Today} /><Route path="/tasbeeh" component={Tasbeeh} /><Route path="/duas" component={Duas} /><Route path="/duas/:group" component={DuaGroup} />
               <Route path="/surahs" component={Surahs} /><Route path="/surahs/:n" component={Surah} /><Route path="/learn" component={Learn} /><Route path="/learn/dua/:id" component={Lesson} />
               <Route path="/learn/names" component={Names} /><Route path="/learn/stories/:id?" component={Stories} /><Route path="/learn/hadith" component={HadithList} /><Route path="/prayer" component={Prayer} /><Route path="/settings" component={Settings} />
-              <Route path="/learn/quiz" component={Quiz} /><Route path="/ramadan" component={Ramadan} /><Route path="/fasts" component={Fasts} /><Route path="/missed" component={Missed} /><Route path="/zakat" component={Zakat} />
+              <Route path="/learn/quiz" component={Quiz} /><Route path="/ramadan" component={Ramadan} /><Route path="/fasts" component={Fasts} /><Route path="/missed" component={Missed} /><Route path="/zakat" component={Zakat} /><Route path="/extra" component={Extras} /><Route path="/learn/prophets/:id?" component={Prophets} />
               <Route><div className="empty"><h1>{t('Nothing here')}</h1><p>{t('This page does not exist.')}</p><Link href="/" className="btn">{t('Go to Today')}</Link></div></Route>
             </Switch>
           </Suspense>

@@ -11,6 +11,12 @@ describe('saved data', () => {
     expect(ends.filter(Boolean)).toHaveLength(1); expect(ends[32]).toBe(true); expect(s.getState().beads.x).toEqual({ count: 1, rounds: 1, total: 34 })
     vi.resetModules(); s = await fresh(); expect(s.getState().beads.x.total).toBe(34)
   })
+  it('counts to another number when asked, and keeps the beads that still fit', async () => {
+    let s = await fresh(); expect(s.goalsFor(33)).toEqual([33, 100, 200, 500, 1000]); expect(s.goalsFor(34)).toEqual([34, 33, 100, 200, 500, 1000])
+    for (let i = 0; i < 60; i++) s.countBead('x', 100); s.setGoal('x', 1000, 100); expect(s.getState().beads.x).toEqual({ count: 60, rounds: 0, total: 60 }); expect(s.getState().goals).toEqual({ x: 1000 })
+    s.setGoal('x', 33, 100); expect(s.getState().beads.x.count).toBe(27); vi.resetModules(); s = await fresh(); expect(s.getState().goals).toEqual({ x: 33 }); s.setGoal('x', 100, 100); expect(s.getState().goals).toEqual({})
+    const { clean } = await import('../src/lib/state'); expect(clean({ goals: { a: 200, b: 7, c: '100', d: 1e9 } }).goals).toEqual({ a: 200 })
+  })
   it('counts days in a row with all five prayers', async () => {
     const s = await fresh(); const all = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const
     for (const k of ['2027-01-01', '2027-01-02', '2027-01-03']) for (const p of all) s.togglePrayer(p, k)

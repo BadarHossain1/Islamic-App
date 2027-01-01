@@ -6,10 +6,10 @@ load = lambda n: json.load(open(RAW / n, encoding='utf-8'))
 HISN = {d['id']: d for d in load('hisn.json')}
 FIT = {c: load(f'fit-{c}.json') for c in ['morning-dhikr', 'evening-dhikr', 'daily-dua', 'selected-dua', 'dhikr-after-salah']}
 REFS = load('refs.json')
-Q = {k: {(v['chapter'], v['verse']): v['text'].strip().replace('\u08f0 \u0627', '\u08f0\u0627') for v in load(f'q-{f}.json')['quran']} for k, f in {'ar': 'ara-quranuthmanihaf', 'la': 'ara-quran-la', 'en': 'eng-ummmuhammad'}.items()}
+Q = {k: {(v['chapter'], v['verse']): re.sub('([\u064b\u08f0]\u0651?) (?=[\u0627\u0649][\u06d6-\u06ed]*(?:\\s|$))', r'\1', v['text'].strip()) for v in load(f'q-{f}.json')['quran']} for k, f in {'ar': 'ara-quranuthmanihaf', 'la': 'ara-quran-la', 'en': 'eng-ummmuhammad'}.items()}
 MUSLIM = {h['hadithnumber']: int(float(h['arabicnumber'])) for h in load('h-ara-muslim.json')['hadiths'] if 'arabicnumber' in h}
 BOOK = {'bukhari': 'Sahih al-Bukhari', 'muslim': 'Sahih Muslim', 'abudawud': 'Sunan Abi Dawud', 'tirmidhi': 'Jami` at-Tirmidhi', 'ibnmajah': 'Sunan Ibn Majah', 'nasai': "Sunan an-Nasa'i"}
-SURAH = {1: 'Al-Fatihah', 2: 'Al-Baqarah', 3: 'Ali Imran', 7: "Al-A'raf", 9: 'At-Tawbah', 14: 'Ibrahim', 17: 'Al-Isra', 18: 'Al-Kahf', 20: 'Ta-Ha', 21: 'Al-Anbiya', 23: "Al-Mu'minun", 25: 'Al-Furqan', 27: 'An-Naml', 28: 'Al-Qasas', 40: 'Ghafir', 46: 'Al-Ahqaf', 59: 'Al-Hashr', 71: 'Nuh', 112: 'Al-Ikhlas', 113: 'Al-Falaq', 114: 'An-Nas'}
+SURAH = {1: 'Al-Fatihah', 2: 'Al-Baqarah', 3: 'Ali Imran', 7: "Al-A'raf", 9: 'At-Tawbah', 11: 'Hud', 14: 'Ibrahim', 17: 'Al-Isra', 18: 'Al-Kahf', 20: 'Ta-Ha', 21: 'Al-Anbiya', 23: "Al-Mu'minun", 25: 'Al-Furqan', 27: 'An-Naml', 28: 'Al-Qasas', 40: 'Ghafir', 46: 'Al-Ahqaf', 59: 'Al-Hashr', 66: 'At-Tahrim', 71: 'Nuh', 112: 'Al-Ikhlas', 113: 'Al-Falaq', 114: 'An-Nas'}
 
 def tidy_ar(s):
     s = re.sub(r'\((?:ثلاث|مائة|مِائَةَ|عشر|عشرَ|ثَلاَثَ|ثلاثاً|أربع|سبع|سبعَ)[^)]*\)', '', s)
@@ -111,7 +111,7 @@ for i, t in enumerate(P):
 add('hard-sorrow', 'hardship money', h(121, 'Against worry, sadness and debt'))
 add('hard-servant', 'hardship', h(120, 'When grief is heavy', ref='Musnad Ahmad 3712'))
 add('hard-distress', 'hardship', h(122, 'In deep distress'))
-add('hard-mercy', 'hardship', h(123, 'Do not leave me to myself'))
+add('hard-mercy', 'hardship forgiveness', h(123, 'Do not leave me to myself'))
 add('hard-yunus', 'hardship forgiveness', q(21, 87, 'The dua of Yunus in the whale', la="La ilaha illa anta subhanaka innee kuntu mina alththalimeen", ar='لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّٰلِمِينَ', en='There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.', note='The recording plays the full verse.'))
 add('hard-lord', 'hardship', h(125, 'Allah, Allah is my Lord'))
 add('hard-hasbuna', 'hardship', h(128, 'Allah is enough for us'))
@@ -152,7 +152,7 @@ add('home-leave', 'home', h(16, 'Leaving home')); add('home-leave-2', 'home', h(
 add('home-enter', 'home', h(18, 'Entering home'))
 add('home-clothes', 'home', h(5, 'Getting dressed')); add('home-new', 'home joy', h(6, 'Wearing new clothes'))
 add('wudu-in', 'wudu', h(10, 'Entering the bathroom')); add('wudu-out', 'wudu', h(11, 'Leaving the bathroom', ref='Sunan Abi Dawud 30'))
-add('wudu-start', 'wudu', h(12, 'Before wudu', ref='Sunan Abi Dawud 101')); add('wudu-end', 'wudu', h(13, 'After wudu: the testimony')); add('wudu-end-2', 'wudu', h(14, 'After wudu: make me pure'))
+add('wudu-start', 'wudu', h(12, 'Before wudu', ref='Sunan Abi Dawud 101')); add('wudu-end', 'wudu', h(13, 'After wudu: the testimony')); add('wudu-end-2', 'wudu forgiveness', h(14, 'After wudu: make me pure'))
 # Mosque and adhan
 add('masjid-in', 'mosque', h(20, 'Entering the mosque', ref='Sunan Abi Dawud 466; Sahih Muslim 713')); add('masjid-out', 'mosque', h(21, 'Leaving the mosque', ref='Sahih Muslim 713; Sunan Ibn Majah 773'))
 add('adhan-after', 'mosque', h(25, 'After the adhan', ref='Sahih al-Bukhari 614'))
@@ -177,7 +177,7 @@ add('family-coolness', 'family', q(25, 74, 'A family that brings joy to the eyes
 add('family-prayer', 'family', q(14, 40, 'Make me and my children steady in prayer'))
 add('family-protect', 'family', h(146, 'Protecting children', ar='أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ', la="O'eethukuma bikalimatil-lahit-tammah, min kulli shaytanin wahammah, wamin kulli 'aynin lammah", en='I seek protection for you both in the perfect words of Allah from every devil and every beast, and from every envious eye.', ref='Sahih al-Bukhari 3371', note='Said for two children. The Prophet ﷺ said it for Hasan and Husayn.'))
 # People and anger
-add('people-anger', 'people', h(193, 'When you are angry')); add('people-gathering', 'people', h(196, 'At the end of a gathering'))
+add('people-anger', 'people', h(193, 'When you are angry')); add('people-gathering', 'people forgiveness', h(196, 'At the end of a gathering'))
 add('people-sneeze', 'people', f('daily-dua', 31, 'When you sneeze', ref='Sahih al-Bukhari 6224')); add('people-sneeze-reply', 'people', f('daily-dua', 32, 'When someone else sneezes', ref='Sahih al-Bukhari 6224')); add('people-sneeze-back', 'people', h(189, 'The answer after that'))
 add('people-love', 'people', h(200, 'When someone loves you for the sake of Allah')); add('people-afflicted', 'people', h(194, 'When you see someone in hardship', note='Say this quietly, so you do not hurt them.'))
 # Weather
@@ -189,14 +189,52 @@ add('forgive-mercy', 'forgiveness', q(23, 118, 'Forgive and have mercy', ar='ر�
 add('forgive-all', 'forgiveness family', q(14, 41, 'Forgive me, my parents and the believers'))
 add('forgive-best', 'forgiveness', f('daily-dua', 26, 'The best way to ask forgiveness', audio='hisn:79', ref='Sahih al-Bukhari 6306'))
 add('guide-world', 'guidance', q(2, 201, 'Good in this world and the next', ar='رَبَّنَآ ءَاتِنَا فِي ٱلدُّنۡيَا حَسَنَةࣰ وَفِي ٱلۡأٓخِرَةِ حَسَنَةࣰ وَقِنَا عَذَابَ ٱلنَّارِ', la="Rabbana atina fee alddunya hasanatan wafee alakhirati hasanatan waqina 'athaba alnnar", en='Our Lord, give us in this world good and in the Hereafter good and protect us from the punishment of the Fire.', note='Anas said this was the dua the Prophet ﷺ made most (Sahih al-Bukhari 6389). The recording plays the full verse.'))
-add('guide-heart', 'guidance', q(3, 8, 'Do not let our hearts turn away')); add('guide-firm', 'guidance', f('selected-dua', 1, 'Keep my heart firm', ref='Jami` at-Tirmidhi 3522'))
+add('guide-heart', 'guidance forgiveness', q(3, 8, 'Do not let our hearts turn away')); add('guide-firm', 'guidance', f('selected-dua', 1, 'Keep my heart firm', ref='Jami` at-Tirmidhi 3522'))
 add('guide-knowledge', 'guidance work', q(20, 114, 'Increase me in knowledge', ar='رَّبِّ زِدۡنِي عِلۡمࣰا', la="Rabbi zidnee 'ilma", en='My Lord, increase me in knowledge.', note='The recording plays the full verse.'))
 add('guide-musa', 'guidance work', q(20, 25, 'Before speaking: the dua of Musa', 28, ar='رَبِّ ٱشۡرَحۡ لِي صَدۡرِي وَيَسِّرۡ لِيٓ أَمۡرِي وَٱحۡلُلۡ عُقۡدَةࣰ مِّن لِّسَانِي يَفۡقَهُواْ قَوۡلِي', la="Rabbi ishrah lee sadree wayassir lee amree waohlul 'uqdatan min lisanee yafqahoo qawlee", en='My Lord, expand for me my breast [with assurance], and ease for me my task, and untie the knot from my tongue, that they may understand my speech.'))
-add('guide-kahf', 'guidance hardship', q(18, 10, 'Mercy and the right way', ar='رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحۡمَةࣰ وَهَيِّئۡ لَنَا مِنۡ أَمۡرِنَا رَشَدࣰا', la='Rabbana atina min ladunka rahmatan wahayyi/ lana min amrina rashada'.replace('/', "'"), en='Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.', note='The recording plays the full verse.'))
+add('guide-kahf', 'guidance hardship forgiveness', q(18, 10, 'Mercy and the right way', ar='رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحۡمَةࣰ وَهَيِّئۡ لَنَا مِنۡ أَمۡرِنَا رَشَدࣰا', la='Rabbana atina min ladunka rahmatan wahayyi/ lana min amrina rashada'.replace('/', "'"), en='Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.', note='The recording plays the full verse.'))
+
+# Tawbah: the duas of forgiveness and mercy in the Quran, then those of the Prophet
+def part(s, v, title, a, b, en, shift=0, **o):
+    """Only the dua inside a verse: words a to b. The meaning must be in the source word for word."""
+    assert en in Q['en'][s, v], (s, v); ar = ' '.join(Q['ar'][s, v].split()[a:b]).strip('\u200f\u06d6\u06da '); w = tidy_quran_la(Q['la'][s, v]).split()
+    la = ' '.join(w[a + shift:b and b + shift]); return q(s, v, title, ar=ar, la=la[:1].upper() + la[1:], en=en[:1].upper() + en[1:] + '.', note='The recording plays the full verse.', **o)
+def piece(i, title, ar, la, en, **o):
+    """Only the dua inside a longer entry of Hisnul Muslim: first and last words."""
+    nfc = lambda s: unicodedata.normalize('NFC', s).replace(unicodedata.normalize('NFC', 'القَيّوُمُ'), 'القَيُّومُ').replace('اغْفِرِ لِي', 'اغْفِرْ لِي')   # two typing mistakes in the source
+    def cut(text, spec):
+        text, (a, b) = nfc(text), nfc(spec).split(' ... '); x = text.find(a); assert x >= 0, (i, a); y = text.find(b, x); assert y >= 0, (i, b); return text[x:y + len(b)]
+    d = HISN[i]; return h(i, title, ar=cut(tidy_ar(d['arabic']), ar) if ar else None, la=cut(tidy_la(d['latin']), la) if la else None, en=cut(tidy_en(d['english']), en) + '.', **o)
+add('tawbah-accept', 'forgiveness', part(2, 128, 'Accept our repentance: Ibrahim and Ismail', 11, None, 'accept our repentance. Indeed, You are the Accepting of repentance, the Merciful'))
+add('tawbah-hear', 'forgiveness', part(2, 285, 'We hear and we obey', 21, None, 'We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination'))
+add('tawbah-believed', 'forgiveness', part(3, 16, 'Forgive our sins and save us from the Fire', 2, None, 'Our Lord, indeed we have believed, so forgive us our sins and protect us from the punishment of the Fire'))
+add('tawbah-excess', 'forgiveness', part(3, 147, 'Forgive our sins and where we went too far', 6, None, 'Our Lord, forgive us our sins and the excess [committed] in our affairs and plant firmly our feet and give us victory over the disbelieving people'))
+add('tawbah-righteous', 'forgiveness', part(3, 193, 'Remove our bad deeds and let us die with the good', 10, None, 'Our Lord, so forgive us our sins and remove from us our misdeeds and cause us to die with the righteous'))
+add('tawbah-brother', 'forgiveness family', part(7, 151, 'The dua of Musa for himself and his brother', 1, None, 'My Lord, forgive me and my brother and admit us into Your mercy, for You are the most merciful of the merciful'))
+add('tawbah-protector', 'forgiveness', part(7, 155, 'You are the best of those who forgive', 33, None, 'You are our Protector, so forgive us and have mercy upon us; and You are the best of forgivers'))
+add('tawbah-nuh', 'forgiveness', part(11, 47, 'The dua of Nuh', 1, None, 'My Lord, I seek refuge in You from asking that of which I have no knowledge. And unless You forgive me and have mercy upon me, I will be among the losers'))
+add('tawbah-merciful', 'forgiveness', part(23, 109, 'We believe, so forgive us and have mercy', 6, None, 'Our Lord, we have believed, so forgive us and have mercy upon us, and You are the best of the merciful'))
+add('tawbah-musa', 'forgiveness', part(28, 16, 'The dua of Musa after his mistake', 1, 7, 'My Lord, indeed I have wronged myself, so forgive me'))
+add('tawbah-angels', 'forgiveness', part(40, 7, 'What the angels ask for those who repent', 13, None, 'Our Lord, You have encompassed all things in mercy and knowledge, so forgive those who have repented and followed Your way and protect them from the punishment of Hellfire'))
+add('tawbah-resentment', 'forgiveness people', part(59, 10, 'Forgive us and those before us, and clean our hearts', 5, None, 'Our Lord, forgive us and our brothers who preceded us in faith and put not in our hearts [any] resentment toward those who have believed. Our Lord, indeed You are Kind and Merciful'))
+add('tawbah-light', 'forgiveness', part(66, 8, 'Complete our light and forgive us', 34, None, 'Our Lord, perfect for us our light and forgive us. Indeed, You are over all things competent', 1))
+add('tawbah-parents', 'forgiveness family', part(71, 28, 'Forgive me, my parents and all believers: Nuh', 0, 10, 'My Lord, forgive me and my parents and whoever enters my house a believer and the believing men and believing women'))
+add('tawbah-abu-bakr', 'forgiveness', piece(57, 'The dua he ﷺ taught Abu Bakr', '', '', 'O Allah, I have ... The Most-Merciful', ref='Sahih al-Bukhari 834, 6326', note='Say it in your prayer, near the end, before the salam.'))
+add('tawbah-everything', 'forgiveness', piece(58, 'Forgive what I did in secret and in the open', '', '', 'O Allah, forgive ... worshipped except You', ref='Sahih Muslim 771', note='Said in prayer, after the tashahhud and before the salam.'))
+add('tawbah-sujud', 'forgiveness', h(46, 'In sujud: forgive all my sins', ref='Sahih Muslim 483', note='Said in sujud.'))
+add('tawbah-pleasure', 'forgiveness', h(47, 'I seek refuge in Your pleasure from Your anger', ref='Sahih Muslim 486', note='Said in sujud, at night.'))
+add('tawbah-ruku', 'forgiveness', h(34, 'In ruku and sujud', ref='Sahih al-Bukhari 794, 817', note='Said in ruku and in sujud.'))
+add('tawbah-between', 'forgiveness', h(48, 'Between the two sujud: forgive me', ref='Sunan Abi Dawud 874; Sunan Ibn Majah 897', note='Said while sitting between the two sujud.'))
+add('tawbah-seven', 'forgiveness', h(49, 'Between the two sujud: forgive me and have mercy', ref='Sunan Abi Dawud 850; Jami` at-Tirmidhi 284; Sunan Ibn Majah 898', note='Said while sitting between the two sujud.'))
+add('tawbah-wash', 'forgiveness', h(27, 'Wash my sins away', ref='Sahih al-Bukhari 744', note='Said quietly at the start of the prayer, before Al-Fatihah.'))
+add('tawbah-living', 'forgiveness', piece(250, 'Forgiven, even for a very great sin', 'أَسْتَغْفِرُ ... إِلَيهِ', 'Astaghfirul ... ilayh', 'I seek Allah’s ... in repentance', ref='Jami` at-Tirmidhi 3577; Sunan Abi Dawud 1517', audio='tts', note='The Prophet ﷺ said that whoever says this is forgiven, even if he ran away from battle.'))
+add('tawbah-hundred', 'forgiveness', piece(195, 'One hundred times in one sitting', 'رَبِّ اغْفِرْ ... الغَفُورُ', 'Rabbigh-fir ... ghafoor', 'O my Lord, forgive ... The Oft-Forgiving', ref='Jami` at-Tirmidhi 3434', times=100, audio='tts', note='The companions counted the Prophet ﷺ saying this a hundred times before he stood up.'))
+add('tawbah-five', 'forgiveness', piece(263, 'Forgive me, have mercy on me, guide me', 'اللَّهُمَّ اغْفِر ... وَارْزُقْنِي', 'Allahummagh-fir ... warzuqnee', 'O Allah, forgive ... sustenance', ref='Sahih Muslim 2697', audio='tts', note='The Prophet ﷺ taught this to people who had just become Muslim.'))
+add('tawbah-iftar', 'forgiveness fasting', h(177, 'By Your mercy, forgive me', ref='Sunan Ibn Majah 1753', note='Abdullah ibn Amr used to say this when he broke his fast.'))
 
 GROUPS = [('morning', 'Morning', 'After Fajr'), ('evening', 'Evening', 'From Asr to Maghrib'), ('sleep', 'Before sleep', 'When you lie down'), ('waking', 'Waking up', 'First words of the day'), ('after-prayer', 'After prayer', 'Once you finish salah'),
  ('hardship', 'Worry and hard times', 'Grief, fear, big decisions'), ('money', 'Money and debt', 'When things are tight'), ('joy', 'Good news and thanks', 'Happy moments'), ('sickness', 'Sickness and pain', 'For you or someone else'), ('death', 'Graves and funerals', 'Visiting a grave, comforting others'),
- ('forgiveness', 'Forgiveness', 'Turning back to Allah'), ('guidance', 'Guidance and knowledge', 'Heart, study, speaking'), ('work', 'Work and study', 'Tasks, exams, decisions'), ('family', 'Family', 'Parents, marriage, children'), ('people', 'People and manners', 'Anger, thanks, sneezing'),
+ ('forgiveness', 'Tawbah and forgiveness', 'Turning back to Allah, asking for mercy'), ('guidance', 'Guidance and knowledge', 'Heart, study, speaking'), ('work', 'Work and study', 'Tasks, exams, decisions'), ('family', 'Family', 'Parents, marriage, children'), ('people', 'People and manners', 'Anger, thanks, sneezing'),
  ('home', 'Home and clothes', 'Leaving, entering, dressing'), ('wudu', 'Bathroom and wudu', 'Before and after'), ('mosque', 'Mosque and adhan', 'Going in, going out'), ('food', 'Food', 'Before and after eating'), ('fasting', 'Fasting', 'Iftar, new moon and Laylat al-Qadr'), ('travel', 'Travel', 'Car, journey, new places'), ('weather', 'Weather', 'Rain, wind, thunder')]
 DAILY = {'morning', 'evening', 'sleep', 'waking', 'after-prayer', 'home', 'wudu', 'food'}
 

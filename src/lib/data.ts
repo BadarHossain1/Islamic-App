@@ -9,7 +9,8 @@ export interface Story { id: string; kind: string; title: string; when: string; 
 export interface Name { n: number; ar: string; la: string; en: string; live: string }
 export interface Lesson { dua: string; hint: string; chunks: { ar: string; la: string; en: string }[] }
 export interface SurahInfo { n: number; name: string; verses: number; when: 'night' | 'friday' | 'daily' | 'any'; title: string; why: string; ref: string }
-export interface Verse { ar: string; la: string; en: string }
+/** `t`: when each Arabic word starts in the recitation, in milliseconds. `w`: how many words of the pronunciation belong to each, when that is not one. */
+export interface Verse { ar: string; la: string; en: string; t?: number[]; w?: number[] }
 export interface Hadeeth { who: string; text: string; ref: string; url: string }
 export interface District { id: number; name: string; bn: string; lat: number; lon: number }
 
@@ -26,6 +27,7 @@ export const files = {
   dhikr: once<Dhikr[]>('dhikr', () => import('../data/dhikr.json')),
   hadith: once<Hadith[]>('hadith', () => import('../data/hadith.json')),
   stories: once<Story[]>('stories', () => import('../data/stories.json')),
+  prophets: once<Story[]>('prophets', () => import('../data/prophets.json')),
   names: once<Name[]>('names', () => import('../data/names.json')),
   lessons: once<Lesson[]>('lessons', () => import('../data/lessons.json')),
   surahs: once<SurahInfo[]>('surahs', () => import('../data/surahs.json')),

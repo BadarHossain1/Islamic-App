@@ -24,6 +24,7 @@ export default function DuaGroup() {
     <div className="page">
       <Head title={g.name} back={t('Duas')} to="/duas"><p>{g.hint}</p></Head>
       <div className="progress" role="progressbar" aria-label={t('Duas said')} aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={said}><i style={{ transform: `scaleX(${said / list.length})` }} /><span>{t('{n} of {all}', { n: said, all: list.length })}</span></div>
+      {group === 'forgiveness' && <section className="notice tawbah" aria-labelledby="how"><h2 id="how">{t('How to make tawbah')}</h2><ol><li>{t('Stop the sin.')}</li><li>{t('Feel sorry for it in your heart.')}</li><li>{t('Decide that you will not go back to it.')}</li><li>{t('If you hurt a person or took something, put it right with them.')}</li></ol><p>{t('Then ask Allah to forgive you. Any dua below is good, and so are your own words. If you fall again, come back again.')}</p><Link href="/extra#tawbah" className="text-link">{t('Pray 2 rakats of tawbah')}<Icon name="right" size={18} /></Link></section>}
       {list.slice(0, more.n).map((d) => <DuaCard key={d.id} dua={d} lesson={lessons.some((l) => l.dua === d.id)} />)}
       {more.end}
       <footer className="group-end">

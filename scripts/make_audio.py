@@ -28,10 +28,10 @@ def jobs_bn(v):
     for d in bn('duas.json')['duas']:
         if d.get('en') and not d.get('english'): J['dua:' + d['id']] = [P(d['en'], '-6%')]
     for h in bn('hadith.json'): J['hadith:' + h['id']] = [P((h['who'].rstrip(' :,') + '। ' if h.get('who') else '') + h['text'])]
-    for s, e in zip(bn('stories.json'), get('stories.json')):
+    for kind, s, e in [('story', *x) for x in zip(bn('stories.json'), get('stories.json'))] + [('prophet', *x) for x in zip(bn('prophets.json'), get('prophets.json'))]:
         assert s['id'] == e['id']; q = s.get('quote') or {}; start, end = f"{stop(s['title'])} {s['body']}", f"আমরা যা শিখি: {s['lesson']}"
         src = 'কুরআনে আছে' if e['quote']['ref'].startswith('Quran') else 'সহিহ বুখারিতে আছে'
-        J['story:' + s['id']] = [P(f"{start} {src}: {stop(q['text'])} {end}")] if q.get('text') and not q.get('english') else [P(f'{start} {src}:'), (EN, say(e['quote']['text']), '-4%'), P(end)]
+        J[f"{kind}:{s['id']}"] = [P(f"{start} {src}: {stop(q['text'])} {end}")] if q.get('text') and not q.get('english') else [P(f'{start} {src}:'), (EN, say(e['quote']['text']), '-4%'), P(end)]
     for n, e in zip(bn('names.json'), get('names.json')): J[f"name:{n['n']}"] = [(AR, e['ar'], '-20%'), P(f"{stop(n['en'])} {n['live']}")]
     return J
 def jobs():
@@ -43,9 +43,9 @@ def jobs():
     for d in get('dhikr.json'):
         if d['audio'] == 'tts': J['ar:dhikr-' + d['id']] = [(AR, d['ar'], '-15%')]
     for h in get('hadith.json'): J['hadith:' + h['id']] = [(EN, say((h['who'] + ': ' if h['who'] else '') + h['text']), '-4%')]
-    for s in get('stories.json'):
+    for kind, s in [('story', x) for x in get('stories.json')] + [('prophet', x) for x in get('prophets.json')]:
         q = say(s['quote']['text']); src = 'The Quran says' if s['quote']['ref'].startswith('Quran') else 'From Sahih al-Bukhari'
-        J['story:' + s['id']] = [(EN, say(f"{s['title']}. {s['body']} {src}: {q} What we learn: {s['lesson']}"), '-4%')]
+        J[f"{kind}:{s['id']}"] = [(EN, say(f"{s['title']}. {s['body']} {src}: {q} What we learn: {s['lesson']}"), '-4%')]
     for n in get('names.json'): J[f"name:{n['n']}"] = [(AR, n['ar'], '-20%'), (EN, say(f"{n['en']}. {n['live']}"), '-4%')]
     return J
 async def speak(parts, path, gate):

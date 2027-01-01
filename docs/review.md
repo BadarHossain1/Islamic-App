@@ -1,9 +1,13 @@
 # What a person should still check
 
-A script compared the references in the six main hadith books with the texts themselves: 186 of 194 matched. The other 8 were looked at by hand: the hadith supports the practice in other words, or covers one part of a longer dua. The things below cannot be checked by a script.
+A script compared the references in the six main hadith books with the texts themselves: 201 of 212 matched. The other 11 were looked at by hand: the hadith supports the practice in other words, or covers one part of a longer dua (the seven words between the two sujud come from three hadith together). The things below cannot be checked by a script.
 
 ## Someone with Islamic knowledge
 - [ ] The 36 stories and their lessons (Learn, then "His life, in order"). They are summaries. Numbers such as army sizes come from well-known books about his life.
+- [ ] The 33 stories of the earlier prophets and their lessons (Learn, then "The prophets before him"). They are summaries of the Quran. The story of Hajar follows Sahih al-Bukhari 3364, and "Dawud ate from the work of his hands" is Sahih al-Bukhari 2073.
+- [ ] **The extra prayers** (Today, then "All extra prayers"): the rakats, the times and the steps. They follow the Hanafi way. Duha starts 20 minutes after sunrise and ends 15 minutes before Dhuhr. Tahajjud shows the last third of the night, from sunset to dawn. The page says there are no extra prayers after the fard of Fajr or Asr, at sunrise, at midday and in the 20 minutes before Maghrib.
+- [ ] The four steps of tawbah, and the 26 new duas in "Tawbah and forgiveness" with the notes on when to say them.
+- [ ] "Surahs for today". One surah a day is our own pick, and the app says so.
 - [ ] The 30 memory hints (Learn, then "Duas to learn by heart").
 - [ ] The short advice under each of the 99 names.
 - [ ] The surah reminders and their reasons (Surahs).
@@ -26,19 +30,20 @@ A script compared the references in the six main hadith books with the texts the
   - Seeing the new moon: Sunan ad-Darimi 1/336; similar words in Jami` at-Tirmidhi 3451
 
 ## Anyone who reads Arabic: please listen
-- [ ] These duas have no recording, so a computer voice reads the Arabic: Astaghfirullah, three times, Alhamdulillah, 33 times, When something makes you happy, Thanking someone, If you forgot Bismillah, On Laylat al-Qadr, When you sneeze, When someone else sneezes, Keep my heart firm.
+- [ ] These duas have no recording, so a computer voice reads the Arabic: Astaghfirullah, three times, Alhamdulillah, 33 times, When something makes you happy, Thanking someone, If you forgot Bismillah, On Laylat al-Qadr, When you sneeze, When someone else sneezes, Keep my heart firm, Forgiven even for a very great sin, One hundred times in one sitting, Forgive me, have mercy on me, guide me.
 - [ ] These dhikr too: Alhamdulillah, La ilaha illallah, SubhanAllahil 'Adheem, La hawla wa la quwwata illa billah.
+- [ ] The word that is marked while a surah is read. The times come from a published data set and were matched to the text by a script.
 - [ ] All 99 names use a computer voice.
 - [ ] Two evening duas may play a recording with the morning words: number 5 and number 14 in the Evening list.
 
 ## Someone who reads Bangla well, ideally with Islamic knowledge
 Copied from published translations: the meaning of the duas, hadith and verses, and how to say most duas. Nothing was translated by a computer.
-- [ ] **Written for this app in simple Bangla, please read all of it:** titles, notes and reasons under the duas, the memory hints and small pieces in the lessons, the advice under the 99 names, the 36 stories and their lessons, the surah reminders, and all button and page text.
-- [ ] **How to say these duas was written by hand**, because the source had none: Do not burden us beyond our strength, The thankful dua of Sulayman, Thanks for myself, my parents and my children, Make me and my children steady in prayer, Forgive me, my parents and the believers, and Mercy and the right way. For a few others (such as The dua of Yunus in the whale, and Good in this world and the next) it was put together from the lesson pieces.
+- [ ] **Written for this app in simple Bangla, please read all of it:** titles, notes and reasons under the duas, the memory hints and small pieces in the lessons, the advice under the 99 names, the 36 stories and the 33 stories of the earlier prophets with their lessons, the surah reminders, the extra prayers, the steps of tawbah, and all button and page text.
+- [ ] **How to say these duas was written by hand**, because the source had none: Do not burden us beyond our strength, The thankful dua of Sulayman, Thanks for myself, my parents and my children, Make me and my children steady in prayer, Forgive me, my parents and the believers, Mercy and the right way, and the 14 new tawbah duas that come from the Quran. For a few others (such as The dua of Yunus in the whale, and Good in this world and the next) it was put together from the lesson pieces.
 - [ ] **The Bangla computer voice** (Nabanita) reads the meanings, hadith, names and stories. Please listen to some and note words it says wrongly, above all names and Arabic words.
 - [ ] **Still in English**, because no trusted Bangla was found: the meaning of the dua when leaving the mosque, and the hadith in the story of the funeral. The app says so in a small note.
 - [ ] **Where the dua texts come from:** a public collection ([riadmonir/dua-api](https://github.com/riadmonir/dua-api)) that does not clearly say who translated them. Please compare some with a printed Hisnul Muslim in Bangla.
-- [ ] **Typing mistakes in the published files that were put right:** ৰ → র, ত্রমণ → ভ্রমণ, দুক্ষি-কষ্টে → দুঃখ-কষ্টে, আমারা নিজেদের → আমরা নিজেদের, প্রত্তাবর্তন → প্রত্যাবর্তন, মক্কা্বাসী → মক্কাবাসী, আল্লাহরপবিত্রতা → আল্লাহর পবিত্রতা, ধৈয্যধারণ → ধৈর্যধারণ, উপেদশ → উপদেশ, শক্রতা → শত্রুতা, পূর্ববতী → পূর্ববর্তী, সম্ভষ্টি → সন্তুষ্টি, অশ্বস্তি → অস্বস্তি, ‘সামাদ' → ‘সামাদ’, গ্রহন করে → গ্রহণ করে, কয়েমকারী → কায়েমকারী.
+- [ ] **Typing mistakes in the published files that were put right:** ৰ → র, ত্রমণ → ভ্রমণ, দুক্ষি-কষ্টে → দুঃখ-কষ্টে, আমারা নিজেদের → আমরা নিজেদের, প্রত্তাবর্তন → প্রত্যাবর্তন, মক্কা্বাসী → মক্কাবাসী, আল্লাহরপবিত্রতা → আল্লাহর পবিত্রতা, ধৈয্যধারণ → ধৈর্যধারণ, উপেদশ → উপদেশ, শক্রতা → শত্রুতা, পূর্ববতী → পূর্ববর্তী, সম্ভষ্টি → সন্তুষ্টি, অশ্বস্তি → অস্বস্তি, ‘সামাদ' → ‘সামাদ’, গ্রহন করে → গ্রহণ করে, কয়েমকারী → কায়েমকারী, আমদের তাওবা → আমাদের তাওবা, আল’লামু → আ‘লামু, শেষ রাতে জগতে → শেষ রাতে জাগতে, জয়জুক্ত → জয়যুক্ত.
 
 ## Permission
 - [ ] The Bangla dua collection gives its licence only in its README file. Check it before sharing the app more widely than family and friends.

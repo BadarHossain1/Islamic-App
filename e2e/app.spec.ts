@@ -20,6 +20,19 @@ test('tasbeeh: 33 taps finish a round, the count survives a reload, reset can be
   await page.getByRole('button', { name: 'Undo' }).tap(); await expect(page.locator('.number')).toHaveText(/^1of 33Round 2$/)
   await beads.press('Space'); await expect(page.locator('.number')).toHaveText(/^2of 33/)
 })
+test('tasbeeh: the number to count to can be changed, and stays', async ({ page }) => {
+  await page.goto('/tasbeeh'); const beads = page.locator('.count'); await expect(beads).toContainText('of 33'); for (let i = 0; i < 3; i++) await beads.tap()
+  await page.getByRole('button', { name: 'Count to 33. Change the number' }).tap(); for (const n of ['33', '100', '200', '500', '1000']) await expect(page.locator('.goals b', { hasText: new RegExp(`^${n}$`) })).toBeVisible()
+  await page.locator('.goals button', { hasText: '1000' }).tap(); await expect(beads).toContainText('of 1000'); await expect(beads.locator('.number b')).toHaveText('3'); await beads.tap(); await expect(beads.locator('.number b')).toHaveText('4')
+  await page.reload(); await expect(beads).toContainText('of 1000'); await expect(beads.locator('.number b')).toHaveText('4'); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})
+test('today: extra prayers, surahs for the day and a story of a prophet', async ({ page }) => {
+  await seed(page, { lang: 'en' }); await page.clock.setFixedTime(at('10:00')); await page.goto('/'); const extra = page.getByRole('region', { name: 'Extra prayers' })
+  await expect(extra).toContainText('Duha'); await expect(extra).toContainText('2 rakats, up to 8'); await expect(extra).toContainText("Jumu'ah"); await extra.getByRole('checkbox', { name: 'Duha done' }).tap(); await expect(extra.getByRole('checkbox', { name: 'Duha done' })).toBeChecked()
+  const surahs = page.getByRole('region', { name: 'Surahs for today' }); await expect(surahs.getByRole('link', { name: /Al-Kahf/ })).toBeVisible(); await expect(surahs.getByRole('link')).toHaveCount(8)
+  const story = page.getByRole('region', { name: 'From the lives of the prophets' }), first = await story.locator('h3').innerText(); await story.getByRole('button', { name: 'Another story' }).tap(); await expect(story.locator('h3')).not.toHaveText(first)
+  await extra.getByRole('link', { name: /Duha/ }).tap(); await expect(page).toHaveURL(/extra#duha$/); await expect(page.locator('#duha')).toContainText('every bone'); await expect(page.locator('#duha').getByRole('checkbox')).toBeChecked()
+})
 test('tasbeeh: very fast taps are all counted and the beads end in the right place', async ({ page }) => {
   await page.goto('/tasbeeh'); await page.locator('.count').waitFor()
   await page.evaluate(() => { const b = document.querySelector('.count')!; for (let i = 0; i < 20; i++) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })) })
@@ -88,6 +101,18 @@ test('learn: hide, check and plan the next look at a dua', async ({ page }) => {
   await page.getByRole('button', { name: 'I can follow it' }).tap(); await page.getByRole('button', { name: 'Now from memory' }).tap(); await expect(page.locator('[data-hidden]')).toHaveCount(3)
   await page.locator('[data-hidden]').first().tap(); await expect(page.locator('[data-hidden]')).toHaveCount(2); await page.getByRole('button', { name: 'Yes, I knew it' }).tap()
   await expect(page.getByRole('status').filter({ hasText: 'MashaAllah' })).toContainText('Saturday 9 January'); expect((await saved(page)).days['2027-01-08'].done).toContain('learn')
+})
+test.describe('reciting', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('surah: the word that is read is marked in the Arabic and in the pronunciation', async ({ page }) => {
+    // eight seconds of silence in place of each verse, so the times come from our own data
+    const wav = Buffer.alloc(44 + 64_000, 128); wav.write('RIFF', 0); wav.writeUInt32LE(36 + 64_000, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28); wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write('data', 36); wav.writeUInt32LE(64_000, 40)
+    await page.route('https://everyayah.com/**', (r) => r.fulfill({ body: wav, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*' } }))
+    await seed(page, { lang: 'en' }); await page.goto('/surahs/36'); await page.getByRole('button', { name: 'Listen from verse 2', exact: true }).tap()
+    const live = page.locator('.verses li[data-live]'), seen = new Map<string, string>(); await expect(live.locator('.ar [data-word=now]')).toBeVisible()
+    for (let i = 0; i < 60 && seen.size < 2; i++) { const pair = await live.evaluate((li) => [li.querySelector('.ar [data-word=now]')?.textContent, li.querySelector('.latin [data-word=now]')?.textContent]); if (pair[0]) seen.set(pair[0], pair[1]!); await page.waitForTimeout(80) }
+    expect([...seen]).toEqual([['وَٱلۡقُرۡءَانِ', 'Waalqurani'], ['ٱلۡحَكِيمِ', 'alhakeemi']]); await expect(live.locator('.latin [data-word=read]')).toHaveText('Waalqurani')
+  })
 })
 test('offline: the app opens, and a sound played once plays again without internet', async ({ page, context }) => {
   await page.goto('/learn/stories/shepherd'); await ready(page); const live = page.locator('.player .round[aria-label="Pause"]')
@@ -167,7 +192,7 @@ test('move: a saved file brings everything back on a new phone, a wrong file cha
   expect(await saved(p)).toMatchObject({ names: [1, 2], district: 47, favs: ['fast-open'], owed: { fajr: { left: 9 } } }); await p.getByRole('button', { name: 'Undo' }).tap(); expect((await saved(p)).names).toEqual([5]); await other.close()
 })
 
-const PAGES = ['/', '/tasbeeh', '/duas', '/duas/evening', '/surahs', '/surahs/93', '/learn', '/learn/dua/guide-knowledge', '/learn/names', '/learn/stories', '/learn/stories/uhudwounds', '/learn/hadith', '/prayer', '/settings', '/nothing', '/ramadan', '/fasts', '/missed', '/zakat', '/learn/quiz', '/duas/mine']
+const PAGES = ['/', '/tasbeeh', '/duas', '/duas/evening', '/surahs', '/surahs/93', '/learn', '/learn/dua/guide-knowledge', '/learn/names', '/learn/stories', '/learn/stories/uhudwounds', '/learn/hadith', '/prayer', '/settings', '/nothing', '/ramadan', '/fasts', '/missed', '/zakat', '/learn/quiz', '/duas/mine', '/extra', '/extra#tawbah', '/learn/prophets', '/learn/prophets/yunus', '/duas/forgiveness']
 // These only look at the page, so they skip the offline worker and run faster
 test.describe('look', () => {
 test.use({ serviceWorkers: 'block' })

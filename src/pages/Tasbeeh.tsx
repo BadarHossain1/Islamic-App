@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { playDhikr } from '../lib/audio'
 import { useData } from '../lib/data'
 import { num, t } from '../lib/lang'
-import { countBead, dayLog, getState, set, today, useStore } from '../lib/store'
+import { countBead, dayLog, getState, goalsFor, set, setGoal, today, useStore } from '../lib/store'
 import { Icon } from '../ui/Icon'
 import { Arabic, Latin, PlayButton, Sheet, Source, say } from '../ui/bits'
 
@@ -16,14 +16,14 @@ const MID = LEN.find((p) => curve(p.t)[1] > 138)!.s // where the thumb is
 /** Beads wait on the right of the gap. A tap pulls the nearest one across, and the rest move up one place. */
 const place = (x: number) => { const k = Math.max(0, Math.min(1, x + 1)), across = k * k * (3 - 2 * k); return MID + (x + 0.5) * STEP + (across - 0.5) * GAP }
 
-function Beads({ total, target }: { total: number; target: number }) {
+function Beads({ total, target, start }: { total: number; target: number; /** the total when this round began */ start: number }) {
   const refs = useRef<(SVGGElement | null)[]>([]), pos = useRef(total), goal = useRef(total), raf = useRef(0)
   const draw = () => {
     const base = Math.floor(pos.current)
     for (let i = 0; i < SHOWN; i++) {
       // bead number n sits at place (pos - n): below 0 it is still waiting
       const n = base - PAST + 1 + i, g = refs.current[((n % SHOWN) + SHOWN) % SHOWN]; if (!g) continue
-      const [x, y] = at(place(pos.current - n)), mark = n % target === 0
+      const [x, y] = at(place(pos.current - n)), mark = (n - start) % target === 0
       g.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`)
       if (g.dataset.mark !== String(mark)) g.dataset.mark = String(mark)
     }
@@ -40,7 +40,7 @@ function Beads({ total, target }: { total: number; target: number }) {
       draw(); if (pos.current !== goal.current) raf.current = requestAnimationFrame(step)
     }
     raf.current = requestAnimationFrame(step); return () => cancelAnimationFrame(raf.current)
-  }, [total, target])
+  }, [total, target, start])
   return (
     <svg className="beads" viewBox="0 0 390 330" aria-hidden="true">
       <defs>
@@ -59,10 +59,10 @@ const AFTER: Record<string, string> = { subhanallah: 'alhamdulillah', alhamdulil
 export default function Tasbeeh() {
   const list = useData('dhikr'), id = useStore((s) => s.dhikr), d = list.find((x) => x.id === id) ?? list[0]
   const b = useStore((s) => s.beads[d.id]), count = b?.count ?? 0, rounds = b?.rounds ?? 0, total = b?.total ?? 0
-  const todayCount = useStore((s) => dayLog(s, today()).tasbih), [open, setOpen] = useState(false), [ended, setEnded] = useState(false)
-  const next = ended ? list.find((x) => x.id === AFTER[d.id]) : undefined
+  const todayCount = useStore((s) => dayLog(s, today()).tasbih), [open, setOpen] = useState(false), [asking, setAsking] = useState(false), goal = useStore((s) => s.goals[d.id]) ?? d.target, goals = useStore((s) => s.goals), [ended, setEnded] = useState(false)
+  const next = ended && goal === d.target ? list.find((x) => x.id === AFTER[d.id]) : undefined
   const choose = (x: string) => { set({ dhikr: x }); setEnded(false); setOpen(false) }
-  const tap = () => { const end = countBead(d.id, d.target); setEnded(end); navigator.vibrate?.(end ? [60, 50, 120] : 12) }
+  const tap = () => { const end = countBead(d.id, goal); setEnded(end); navigator.vibrate?.(end ? [60, 50, 120] : 12) }
   const reset = () => {
     const old = getState().beads[d.id]; if (!old) return
     set((s) => ({ beads: { ...s.beads, [d.id]: { ...old, count: 0, rounds: 0 } } })); setEnded(false)
@@ -73,19 +73,24 @@ export default function Tasbeeh() {
       <h1 className="sr">{t('Tasbeeh')}</h1>
       <div className="night-top">
         <button type="button" className="chip-night" onClick={() => setOpen(true)}><Icon name="swap" size={18} />{t('Change dhikr')}</button>
+        <button type="button" className="chip-night" aria-label={t('Count to {n}. Change the number', { n: goal })} onClick={() => setAsking(true)}>{t('{n} times', { n: goal })}</button>
         <PlayButton id={`dhikr-${d.id}`} label={d.la} start={() => playDhikr(d)} />
       </div>
       <div className="dhikr" key={d.id} data-long={d.ar.length > 60 || undefined}><Arabic big>{d.ar}</Arabic><Latin>{d.la}</Latin><p>{d.en}</p></div>
-      <button type="button" className="count" onPointerDown={(e) => { if (e.button === 0) tap() }} onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap() } }} onClick={(e) => { if (e.detail === 0) tap() }} aria-label={t('Count one {name}. {n} of {all}, round {round}', { name: d.la, n: count, all: d.target, round: rounds + 1 })}>
-        <Beads key={d.id} total={total} target={d.target} />
-        <span className="number"><b>{num(ended ? d.target : count)}</b><span>{t('of {n}', { n: d.target })}</span><span className="round-no">{ended ? t('Round {n} finished', { n: rounds }) : t('Round {n}', { n: rounds + 1 })}</span></span>
+      <button type="button" className="count" onPointerDown={(e) => { if (e.button === 0) tap() }} onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap() } }} onClick={(e) => { if (e.detail === 0) tap() }} aria-label={t('Count one {name}. {n} of {all}, round {round}', { name: d.la, n: count, all: goal, round: rounds + 1 })}>
+        <Beads key={d.id} total={total} target={goal} start={total - count} />
+        <span className="number" data-long={(ended ? goal : count) > 999 || undefined}><b>{num(ended ? goal : count)}</b><span>{t('of {n}', { n: goal })}</span><span className="round-no">{ended ? t('Round {n} finished', { n: rounds }) : t('Round {n}', { n: rounds + 1 })}</span></span>
       </button>
       <div className="night-foot">
         {next ? <button type="button" className="btn btn-sun" onClick={() => choose(next.id)}>{t('Next: {name}', { name: next.la })}<Icon name="next" size={20} /></button> : <p>{total === 0 ? t('Tap the beads to count') : t('{n} counted today', { n: todayCount })}</p>}
         <button type="button" className="chip-night" onClick={reset} disabled={!count && !rounds}><Icon name="undo" size={18} />{t('Reset')}</button>
       </div>
+      <Sheet open={asking} onClose={() => setAsking(false)} title={t('How many times?')}>
+        <ul className="goals">{goalsFor(d.target).map((n) => <li key={n}><button type="button" aria-pressed={n === goal} onClick={() => { if (n !== goal) { setGoal(d.id, n, d.target); setEnded(false) } setAsking(false) }}><b>{num(n)}</b>{n === d.target && <small>{t('The usual number')}</small>}</button></li>)}</ul>
+        <p className="hint">{t('33, 34 and 100 come from hadith. 200, 500 and 1000 are only to help you count more. No hadith sets these numbers.')}</p>
+      </Sheet>
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Choose a dhikr')}>
-        <ul className="dhikr-list">{list.map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === d.id} onClick={() => choose(x.id)}><span className="dl-top"><b>{x.la}</b><small>{t('{n} times', { n: x.target })}</small></span><Arabic as="span">{x.ar}</Arabic><small>{x.why}</small></button><Source text={x.ref} /></li>)}</ul>
+        <ul className="dhikr-list">{list.map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === d.id} onClick={() => choose(x.id)}><span className="dl-top"><b>{x.la}</b><small>{t('{n} times', { n: goals[x.id] ?? x.target })}</small></span><Arabic as="span">{x.ar}</Arabic><small>{x.why}</small></button><Source text={x.ref} /></li>)}</ul>
       </Sheet>
     </div>
   )

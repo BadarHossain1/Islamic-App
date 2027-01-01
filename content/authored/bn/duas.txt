@@ -9,7 +9,7 @@ group money | টাকা ও ঋণ | যখন হাত টানাটা�
 group joy | সুখবর ও শুকরিয়া | খুশির মুহূর্তে
 group sickness | অসুখ ও ব্যথা | নিজের বা অন্যের জন্য
 group death | কবর ও জানাজা | কবর জিয়ারত, সান্ত্বনা দেওয়া
-group forgiveness | ক্ষমা চাওয়া | আল্লাহর দিকে ফেরা
+group forgiveness | তওবা ও ক্ষমা | আল্লাহর দিকে ফেরা, রহমত চাওয়া
 group guidance | হেদায়াত ও জ্ঞান | মন, পড়াশোনা, কথা বলা
 group work | কাজ ও পড়াশোনা | কাজ, পরীক্ষা, সিদ্ধান্ত
 group family | পরিবার | মা-বাবা, বিয়ে, সন্তান
@@ -154,7 +154,7 @@ title guide-kahf | রহমত ও সঠিক পথ
 note evening-5,evening-14 | রেকর্ডিংয়ে সকালের শব্দ (আসবাহনা) থাকতে পারে। সন্ধ্যায় এখানে যেমন লেখা আছে তেমন আমসাইনা বলুন।
 note sleep-tasbih | সুবহানাল্লাহ ৩৩ বার, আলহামদুলিল্লাহ ৩৩ বার, আল্লাহু আকবার ৩৪ বার।
 note sleep-submit | ঘুমের আগে এটাই যেন আপনার শেষ কথা হয়।
-note hard-yunus,hard-burden,hard-ayyub,joy-sulayman,joy-parents,family-parents,family-coolness,forgive-adam,forgive-mercy,guide-knowledge,guide-kahf | রেকর্ডিংয়ে পুরো আয়াতটি শোনা যাবে।
+note hard-yunus,hard-burden,hard-ayyub,joy-sulayman,joy-parents,family-parents,family-coolness,forgive-adam,forgive-mercy,guide-knowledge,guide-kahf,tawbah-accept,tawbah-hear,tawbah-believed,tawbah-excess,tawbah-righteous,tawbah-brother,tawbah-protector,tawbah-nuh,tawbah-merciful,tawbah-musa,tawbah-angels,tawbah-resentment,tawbah-light,tawbah-parents | রেকর্ডিংয়ে পুরো আয়াতটি শোনা যাবে।
 note hard-istikhara | ফরজ নয় এমন দুই রাকাত নামাজ পড়ে এটি বলুন। "এই কাজটি" (হাযাল আমর) বলার জায়গায় নিজের বিষয়টি মনে করুন।
 note hard-qadr | "যদি এমন করতাম" বলবেন না। এটি বলুন।
 note money-need | তাঁর ঘর, খাবার বা কাজ কিছুই ছিল না। এই দোয়ার পর আল্লাহ তিনটিই দিয়েছেন। রেকর্ডিংয়ে পুরো আয়াতটি শোনা যাবে।
@@ -200,3 +200,55 @@ la joy-parents | রব্বি আওযি‘নী আন আশকুরা
 la family-prayer | রব্বিজ‘আলনী মুক্বীমাস সলা-তি ওয়া মিন যুররিয়্যাতী, রব্বানা ওয়া তাক্বাব্বাল দু‘আ
 la forgive-all | রব্বানাগফির লী ওয়া লিওয়া-লিদাইয়্যা ওয়া লিলমু’মিনীনা ইয়াওমা ইয়াক্বূমুল হিসা-ব
 la guide-kahf | রব্বানা আ-তিনা মিল্লাদুনকা রহমাতান ওয়া হাইয়ি’ লানা মিন আমরিনা রশাদা
+# তওবা ও ক্ষমা
+title tawbah-accept | আমাদের তওবা কবুল করুন: ইবরাহীম ও ইসমাঈল (আ.)
+title tawbah-hear | আমরা শুনলাম ও মেনে নিলাম
+title tawbah-believed | গুনাহ ক্ষমা করুন, আগুন থেকে বাঁচান
+title tawbah-excess | গুনাহ ও বাড়াবাড়ি ক্ষমা করুন
+title tawbah-righteous | মন্দ কাজ মুছে দিন, নেক মানুষের সঙ্গে মৃত্যু দিন
+title tawbah-brother | নিজের ও ভাইয়ের জন্য মূসা (আ.) এর দোয়া
+title tawbah-protector | আপনিই সেরা ক্ষমাকারী
+title tawbah-nuh | নূহ (আ.) এর দোয়া
+title tawbah-merciful | আমরা ঈমান এনেছি, ক্ষমা ও দয়া করুন
+title tawbah-musa | ভুলের পর মূসা (আ.) এর দোয়া
+title tawbah-angels | তওবাকারীদের জন্য ফেরেশতারা যা চান
+title tawbah-resentment | আমাদের ও আগের মুমিনদের ক্ষমা করুন, মন পরিষ্কার রাখুন
+title tawbah-light | আমাদের নূর পূর্ণ করুন, ক্ষমা করুন
+title tawbah-parents | আমাকে, মা-বাবাকে ও সব মুমিনকে ক্ষমা করুন: নূহ (আ.)
+title tawbah-abu-bakr | আবু বকর (রা.) কে শেখানো দোয়া
+title tawbah-everything | গোপনে ও প্রকাশ্যে যা করেছি, ক্ষমা করুন
+title tawbah-sujud | সিজদায়: আমার সব গুনাহ ক্ষমা করুন
+title tawbah-pleasure | আপনার অসন্তুষ্টি থেকে আপনার সন্তুষ্টির আশ্রয় চাই
+title tawbah-ruku | রুকু ও সিজদায়
+title tawbah-between | দুই সিজদার মাঝে: ক্ষমা করুন
+title tawbah-seven | দুই সিজদার মাঝে: ক্ষমা ও দয়া করুন
+title tawbah-wash | আমার গুনাহ ধুয়ে দিন
+title tawbah-living | অনেক বড় গুনাহও ক্ষমা হয়
+title tawbah-hundred | এক বৈঠকে একশ বার
+title tawbah-five | ক্ষমা করুন, দয়া করুন, পথ দেখান
+title tawbah-iftar | আপনার রহমতের উসিলায় ক্ষমা চাই
+note tawbah-abu-bakr | নামাজে পড়ুন, শেষের দিকে, সালাম ফেরানোর আগে।
+note tawbah-everything | নামাজে তাশাহহুদের পর, সালাম ফেরানোর আগে পড়া হয়।
+note tawbah-sujud | সিজদায় পড়া হয়।
+note tawbah-pleasure | রাতের নামাজে সিজদায় পড়া হয়।
+note tawbah-ruku | রুকু ও সিজদায় পড়া হয়।
+note tawbah-between,tawbah-seven | দুই সিজদার মাঝে বসে পড়া হয়।
+note tawbah-wash | নামাজের শুরুতে, সূরা ফাতিহার আগে নিচু স্বরে পড়া হয়।
+note tawbah-living | নবীজি ﷺ বলেছেন, যে এটি পড়ে তাকে ক্ষমা করা হয়, যুদ্ধের মাঠ থেকে পালিয়ে থাকলেও।
+note tawbah-hundred | সাহাবিরা গুনে দেখেছেন, নবীজি ﷺ উঠে যাওয়ার আগে একশ বার এটি পড়তেন।
+note tawbah-five | যারা নতুন মুসলিম হতেন, নবীজি ﷺ তাঁদের এটি শেখাতেন।
+note tawbah-iftar | আবদুল্লাহ ইবনু আমর (রা.) ইফতারের সময় এটি পড়তেন।
+la tawbah-accept | ওয়া তুব ‘আলাইনা, ইন্নাকা আনতাত তাওয়া-বুর রাহীম
+la tawbah-hear | সামি‘না ওয়া আত্বা‘না, গুফরা-নাকা রব্বানা ওয়া ইলাইকাল মাসীর
+la tawbah-believed | রব্বানা ইন্নানা আ-মান্না ফাগফির লানা যুনূবানা ওয়া ক্বিনা ‘আযা-বান না-র
+la tawbah-excess | রব্বানাগফির লানা যুনূবানা ওয়া ইসরা-ফানা ফী আমরিনা ওয়া সাব্বিত আক্বদা-মানা ওয়ানসুরনা ‘আলাল ক্বাউমিল কা-ফিরীন
+la tawbah-righteous | রব্বানা ফাগফির লানা যুনূবানা ওয়া কাফফির ‘আন্না সাইয়্যিআ-তিনা ওয়া তাওয়াফফানা মা‘আল আবরা-র
+la tawbah-brother | রব্বিগফির লী ওয়া লিআখী ওয়া আদখিলনা ফী রহমাতিকা ওয়া আনতা আরহামুর রা-হিমীন
+la tawbah-protector | আনতা ওয়ালিয়্যুনা ফাগফির লানা ওয়ারহামনা ওয়া আনতা খাইরুল গা-ফিরীন
+la tawbah-nuh | রব্বি ইন্নী আ‘ঊযু বিকা আন আসআলাকা মা লাইসা লী বিহী ‘ইলম, ওয়া ইল্লা তাগফির লী ওয়া তারহামনী আকুম মিনাল খা-সিরীন
+la tawbah-merciful | রব্বানা আ-মান্না ফাগফির লানা ওয়ারহামনা ওয়া আনতা খাইরুর রা-হিমীন
+la tawbah-musa | রব্বি ইন্নী যলামতু নাফসী ফাগফির লী
+la tawbah-angels | রব্বানা ওয়াসি‘তা কুল্লা শাইয়ির রহমাতাওঁ ওয়া ‘ইলমান ফাগফির লিল্লাযীনা তা-বূ ওয়াত্তাবা‘ঊ সাবীলাকা ওয়া ক্বিহিম ‘আযা-বাল জাহীম
+la tawbah-resentment | রব্বানাগফির লানা ওয়া লিইখওয়া-নিনাল্লাযীনা সাবাক্বূনা বিল ঈমা-ন, ওয়া লা তাজ‘আল ফী ক্বুলূবিনা গিল্লাল লিল্লাযীনা আ-মানূ, রব্বানা ইন্নাকা রঊফুর রাহীম
+la tawbah-light | রব্বানা আতমিম লানা নূরানা ওয়াগফির লানা, ইন্নাকা ‘আলা কুল্লি শাইয়িন ক্বাদীর
+la tawbah-parents | রব্বিগফির লী ওয়া লিওয়া-লিদাইয়্যা ওয়া লিমান দাখালা বাইতিয়া মু’মিনাওঁ ওয়া লিলমু’মিনীনা ওয়াল মু’মিনা-ত

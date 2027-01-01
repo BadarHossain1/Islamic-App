@@ -10,6 +10,8 @@ export interface Bead { count: number; rounds: number; total: number }
 export interface LessonLog { level: number; due: string }
 /** 'owed' = not fasted, and already added to the missed fasts */
 export type Fast = 'yes' | 'no' | 'owed'
+/** How many to count to in the tasbeeh. 33 and 100 come from hadith, the others are only for who wants to count more. */
+export const GOALS = [33, 100, 200, 500, 1000] as const
 export const OWED = [...PRAYERS, 'witr', 'fasts'] as const
 export type OwedId = (typeof OWED)[number]
 export interface Owed { left: number; made: number }
@@ -18,7 +20,7 @@ export const MONEY = ['cash', 'goods', 'gold', 'goldPrice', 'silver', 'silverPri
 export type Zakat = Record<(typeof MONEY)[number], string> & { by: 'silver' | 'gold'; /** Islamic month and day */ day: { m: number; d: number } | null }
 export interface State {
   v: 1; since: string; lang: Lang | null; district: number | null; theme: 'auto' | 'light' | 'dark'; size: number; latin: boolean; english: boolean; tipOff: boolean
-  dhikr: string; beads: Record<string, Bead>; days: Record<string, DayLog>
+  dhikr: string; beads: Record<string, Bead>; /** the chosen number for a dhikr, when it is not its own */ goals: Record<string, number>; days: Record<string, DayLog>
   lessons: Record<string, LessonLog>; names: number[]; favs: string[]; quiz: Quiz | null
   moon: Moon; fasts: Record<string, Fast>; owed: Partial<Record<OwedId, Owed>>; zakat: Zakat
   alertsOn: boolean; alerts: AlertPrefs
@@ -44,7 +46,7 @@ export function clean(raw: unknown): State {
   return {
     v: 1, since: isDay(s.since) ? s.since : dhaka(Date.now()).key, lang: pick(s.lang, ['en', 'bn', null] as const, null), district: Number.isInteger(s.district) && s.district > 0 && s.district < 100 ? s.district : null,
     theme: pick(s.theme, ['auto', 'light', 'dark'] as const, 'auto'), size: pick(s.size, [0.85, 1, 1.2, 1.4], 1), latin: bool(s.latin, true), english: bool(s.english, true), tipOff: bool(s.tipOff, false),
-    dhikr: id(s.dhikr) ? s.dhikr : 'subhanallah', beads: map(s.beads, id, (b) => ({ count: int(b?.count), rounds: int(b?.rounds), total: int(b?.total) })),
+    dhikr: id(s.dhikr) ? s.dhikr : 'subhanallah', beads: map(s.beads, id, (b) => ({ count: int(b?.count), rounds: int(b?.rounds), total: int(b?.total) })), goals: map(s.goals, id, (n) => pick<number | undefined>(n, GOALS, undefined)),
     days: map(s.days, isDay, (d) => ({ prayers: PRAYERS.filter((p) => Array.isArray(d?.prayers) && d.prayers.includes(p)), done: ids(d?.done), reps: map(d?.reps, id, (n) => int(n) || undefined), tasbih: int(d?.tasbih) })),
     lessons: map(s.lessons, id, (l) => (isDay(l?.due) ? { level: int(l.level, REVIEW.length - 1), due: l.due } : undefined)),
     names: Array.isArray(s.names) ? [...new Set(s.names.filter((n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 99))] as number[] : [], favs: ids(s.favs),
