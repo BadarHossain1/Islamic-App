@@ -26,7 +26,8 @@ describe('extra prayers', () => {
     for (const p of [P, { lat: 20.87, lon: 92.3 }, { lat: 26.33, lon: 88.55 }]) for (let i = 0, key = '2027-01-01'; i < 365; i += 5, key = addDays(key, 5)) {
       const d = dayTimes(key, p), bad = [d.sunrise, d.sunrise + 19 * MIN, d.dhuhr - 14 * MIN, d.dhuhr - 1, d.maghrib - 19 * MIN, d.maghrib - 1]
       for (const x of bad) { expect([key, rest(x, key, p, none) !== null]).toEqual([key, true]); expect(slots(x, key, p, {}, none).filter((s) => s.state === 'now').map((s) => s.x.id)).toEqual([]) }
-      for (const x of [d.fajr, d.sunrise + 20 * MIN, d.dhuhr, d.asr, d.maghrib, d.isha, d.nextDawn - 1]) expect([key, rest(x, key, p, none)]).toEqual([key, null])
+      expect([key, rest(d.fajr, key, p, none)]).toEqual([key, d.sunrise + 20 * MIN]); expect(slots(d.fajr, key, p, {}, none).filter((s) => s.state === 'now').map((s) => s.x.id)).toEqual(['fajr'])
+      for (const x of [d.sunrise + 20 * MIN, d.dhuhr, d.asr, d.maghrib, d.isha, d.nextDawn - 1]) expect([key, rest(x, key, p, none)]).toEqual([key, null])
       for (const s of slots(d.dhuhr, key, p, {}, none)) expect([key, s.x.id, s.to > s.from]).toEqual([key, s.x.id, true])
     }
   })

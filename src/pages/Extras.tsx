@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'wouter'
 import { useNow } from '../lib/clock'
 import { ANY, doneId, type Extra } from '../lib/extra'
-import { clock, t } from '../lib/lang'
+import { t } from '../lib/lang'
 import { toggleDone } from '../lib/store'
-import { timeText, useExtras } from '../ui/Extras'
+import { stopText, timeText, useExtras } from '../ui/Extras'
 import { Icon } from '../ui/Icon'
 import { Proof } from '../ui/Proof'
 import { Check, Head } from '../ui/bits'
@@ -31,10 +31,10 @@ export default function Extras() {
   return (
     <div className="page">
       <Head title={t('Extra prayers')} back={t('Today')} to="/"><p>{t('The prayers beside the five fard ones. You do not have to pray them all. Start with one and keep it.')}</p></Head>
-      {stop && <p className="notice">{t('No extra prayers from now until {time}.', { time: clock(stop) })}</p>}
+      {stop && <p className="notice">{stopText(stop, list)}</p>}
       <section aria-labelledby="day"><h2 id="day">{t('Today, in order')}</h2><ul className="extras">{list.map((s) => <Card key={s.x.id} x={s.x} time={timeText(s)} live={s.state === 'now'} on={on(s.x)} dayKey={key} first={hash === s.x.id} />)}</ul></section>
       <section aria-labelledby="any"><h2 id="any">{t('When you need them')}</h2><ul className="extras">{ANY.map((x) => <Card key={x.id} x={x} on={on(x)} dayKey={key} first={hash === x.id} />)}</ul></section>
-      <section className="notice" aria-labelledby="not"><h2 id="not">{t('When not to pray them')}</h2><p>{t('While the sun rises, while it is at its highest, and while it sets. Also between the fard of Fajr and sunrise, and between the fard of Asr and sunset.')}</p><Proof id="three-times" /><Proof id="no-prayer" /></section>
+      <section className="notice" aria-labelledby="not"><h2 id="not">{t('When not to pray them')}</h2><p>{t('While the sun rises, while it is at its highest, and while it sets. From the start of Fajr until the sun is up, only the 2 rakats Sunnah of Fajr. None between the fard of Asr and sunset, and none during the Friday khutbah.')}</p><Proof id="three-times" /><Proof id="no-prayer" /></section>
       <p className="hint">{t('The rakats here follow the Hanafi way, which most people in Bangladesh use. If your imam teaches you another number, follow your imam.')}</p>
     </div>
   )

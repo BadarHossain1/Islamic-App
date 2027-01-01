@@ -28,7 +28,7 @@ test('tasbeeh: the number to count to can be changed, and stays', async ({ page 
 })
 test('today: extra prayers, surahs for the day and a story of a prophet', async ({ page }) => {
   await seed(page, { lang: 'en' }); await page.clock.setFixedTime(at('10:00')); await page.goto('/'); const extra = page.getByRole('region', { name: 'Extra prayers' })
-  await expect(extra).toContainText('Duha'); await expect(extra).toContainText('2 rakats, up to 8'); await expect(extra).toContainText("Jumu'ah"); await extra.getByRole('checkbox', { name: 'Duha done' }).tap(); await expect(extra.getByRole('checkbox', { name: 'Duha done' })).toBeChecked()
+  await expect(extra).toContainText('Duha'); await expect(extra).toContainText('2 rakats, up to 12'); await expect(extra).toContainText("Jumu'ah"); await extra.getByRole('checkbox', { name: 'Duha done' }).tap(); await expect(extra.getByRole('checkbox', { name: 'Duha done' })).toBeChecked()
   const surahs = page.getByRole('region', { name: 'Surahs for today' }); await expect(surahs.getByRole('link', { name: /Al-Kahf/ })).toBeVisible(); await expect(surahs.getByRole('link')).toHaveCount(8)
   const story = page.getByRole('region', { name: 'From the lives of the prophets' }), first = await story.locator('h3').innerText(); await story.getByRole('button', { name: 'Another story' }).tap(); await expect(story.locator('h3')).not.toHaveText(first)
   await extra.getByRole('link', { name: /Duha/ }).tap(); await expect(page).toHaveURL(/extra#duha$/); await expect(page.locator('#duha')).toContainText('every bone'); await expect(page.locator('#duha').getByRole('checkbox')).toBeChecked()

@@ -2,10 +2,18 @@
 
 A script compared the references in the six main hadith books with the texts themselves: 201 of 212 matched. The other 11 were looked at by hand: the hadith supports the practice in other words, or covers one part of a longer dua (the seven words between the two sujud come from three hadith together). The things below cannot be checked by a script.
 
+## Compared with other websites on 1 January 2027
+This was a comparison by a computer helper, not a scholar's approval.
+- **Extra prayers:** compared with Hanafi answers on islamqa.org (Darul Ifta Birmingham, Askimam, SeekersGuidance, Qibla) and islamweb.net. Three things were put right: only the Sunnah of Fajr from the start of Fajr until the sun is up, no prayer during the Friday khutbah, and Duha up to 12 rakats (it said 8). The sites give 10 to 15 minutes after sunrise, and the app waits 20.
+- **Steps of tawbah:** the same four as islamqa.info 289765.
+- **The 33 stories of the earlier prophets:** compared with the verses on quran.com in another translation (Abdel Haleem). Nothing had to change. The lessons are our own words.
+- **The Bangla pronunciation of the 14 new tawbah duas:** the letters follow the Arabic. Long and short vowels still need a reader.
+- **Scholars do not agree on how strong these hadith are:** light from reading Al-Kahf on Friday, As-Sajdah and Al-Mulk before sleep (Tirmidhi 2892), the dua for grief (Ahmad 3712), the dua for the new moon (Tirmidhi 3451), the dua when something makes you happy (Ibn Majah 3803), the dua of Abdullah ibn Amr at iftar (Ibn Majah 1753), and the words between the two sujud (Abi Dawud 850, Tirmidhi 284).
+
 ## Someone with Islamic knowledge
 - [ ] The 36 stories and their lessons (Learn, then "His life, in order"). They are summaries. Numbers such as army sizes come from well-known books about his life.
 - [ ] The 33 stories of the earlier prophets and their lessons (Learn, then "The prophets before him"). They are summaries of the Quran. The story of Hajar follows Sahih al-Bukhari 3364, and "Dawud ate from the work of his hands" is Sahih al-Bukhari 2073.
-- [ ] **The extra prayers** (Today, then "All extra prayers"): the rakats, the times and the steps. They follow the Hanafi way. Duha starts 20 minutes after sunrise and ends 15 minutes before Dhuhr. Tahajjud shows the last third of the night, from sunset to dawn. The page says there are no extra prayers after the fard of Fajr or Asr, at sunrise, at midday and in the 20 minutes before Maghrib.
+- [ ] **The extra prayers** (Today, then "All extra prayers"): the rakats, the times and the steps. They follow the Hanafi way. Duha starts 20 minutes after sunrise and ends 15 minutes before Dhuhr. Tahajjud shows the last third of the night, from sunset to dawn. The page says there are no extra prayers from the start of Fajr until the sun is up (only the Sunnah of Fajr), at midday, after the fard of Asr, in the 20 minutes before Maghrib, and during the Friday khutbah.
 - [ ] The four steps of tawbah, and the 26 new duas in "Tawbah and forgiveness" with the notes on when to say them.
 - [ ] "Surahs for today". One surah a day is our own pick, and the app says so.
 - [ ] The 30 memory hints (Learn, then "Duas to learn by heart").
