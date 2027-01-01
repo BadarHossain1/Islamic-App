@@ -130,7 +130,7 @@ const bn: Record<string, string> = {
 
   // Extra prayers
   'Extra prayers': 'বাড়তি নামাজ', 'Now': 'এখন', 'Until {time}': '{time} পর্যন্ত', 'From {time}': '{time} থেকে', 'Its time has passed today': 'আজকের সময় শেষ', 'No extra prayers from now until {time}.': 'এখন থেকে {time} পর্যন্ত কোনো বাড়তি নামাজ নেই।',
-  'All extra prayers, and how to pray them': 'সব বাড়তি নামাজ ও পড়ার নিয়ম', 'How to pray it': 'যেভাবে পড়বেন', 'Today, in order': 'আজকের নামাজ, সময় ধরে', 'When you need them': 'যখন দরকার', 'When not to pray them': 'যখন পড়বেন না',
+  'All extra prayers': 'সব বাড়তি নামাজ', 'How to pray it': 'যেভাবে পড়বেন', 'Today, in order': 'আজকের নামাজ, সময় ধরে', 'When you need them': 'যখন দরকার', 'When not to pray them': 'যখন পড়বেন না',
   'The prayers beside the five fard ones. You do not have to pray them all. Start with one and keep it.': 'পাঁচ ওয়াক্ত ফরজের বাইরের নামাজ। সব পড়তে হবে, এমন নয়। একটি দিয়ে শুরু করুন, আর সেটি ধরে রাখুন।',
   'While the sun rises, while it is at its highest, and while it sets. Also between the fard of Fajr and sunrise, and between the fard of Asr and sunset.': 'সূর্য ওঠার সময়, ঠিক মাথার উপরে থাকার সময়, আর ডোবার সময়। ফজরের ফরজের পর সূর্য ওঠা পর্যন্ত, আর আসরের ফরজের পর সূর্য ডোবা পর্যন্তও নয়।',
   'The rakats here follow the Hanafi way, which most people in Bangladesh use. If your imam teaches you another number, follow your imam.': 'এখানে রাকাতের সংখ্যা হানাফি নিয়মে, বাংলাদেশের বেশির ভাগ মানুষ এভাবেই পড়েন। আপনার ইমাম অন্য সংখ্যা শেখালে তাঁর কথাই মানুন।',

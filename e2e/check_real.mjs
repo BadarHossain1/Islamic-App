@@ -18,5 +18,5 @@ const wraps = async () => {
   }
   console.log('buttons on two lines:', bad.length ? bad.join(' || ') : 'none'); await c.close()
 }
-await Promise.all([sound('dua from hisnmuslim.com', '/duas/sleep#sleep-name', '[id="sleep-name"] .round', 9), sound('dua from the Quran', '/duas/morning', '.dua .round', 4), sound('surah from everyayah.com', '/surahs/112', '.actions .btn', 9), wraps()])
+await Promise.all([sound('dua from hisnmuslim.com', '/duas/sleep#sleep-name', '[id="sleep-name"] .round[data-state]', 9), sound('dua from the Quran', '/duas/morning', '.dua .round[data-state]', 4), sound('surah from everyayah.com', '/surahs/112', '.actions .btn', 9), wraps()])
 await b.close()

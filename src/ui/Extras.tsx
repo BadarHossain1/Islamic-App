@@ -21,7 +21,7 @@ export function ExtraToday({ now }: { now: number }) {
       <h2 id="extra">{t('Extra prayers')}</h2>
       {stop && <p className="hint">{t('No extra prayers from now until {time}.', { time: clock(stop) })}</p>}
       <ul className="tasks">{soon.map((s) => row(s.x, timeText(s), s.state === 'now'))}{row(any, t(any.when))}</ul>
-      <Link href="/extra" className="text-link">{t('All extra prayers, and how to pray them')}<Icon name="right" size={18} /></Link>
+      <Link href="/extra" className="text-link">{t('All extra prayers')}<Icon name="right" size={18} /></Link>
     </section>
   )
 }
